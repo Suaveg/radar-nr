@@ -1,7 +1,7 @@
 // =============================================================================
 // KONFIGURACJA APLIKACJI
 // =============================================================================
-const APP_VERSION = "0.18 beta";
+const APP_VERSION = "0.19 beta";
 const FEEDBACK_URL = "";   // opcjonalnie link do formularza Google lub strony FB (ma pierwszeństwo)
 const FEEDBACK_EMAIL = ""; // opcjonalnie e-mail do zgłoszeń (użyty, gdy FEEDBACK_URL jest puste)
 
