@@ -562,11 +562,21 @@ def extract_table_events_from_soup(soup: BeautifulSoup, base_url: str, src: dict
 
 
 def is_cloudflare_block(title: str, html: str) -> bool:
-    tl = (title or "").lower()
-    if any(k in tl for k in ("just a moment", "attention required", "access denied", "chwileczk")):
+    tl = (title or "").strip().lower()
+    if any(k in tl for k in (
+        "cierpliwo", "just a moment", "chwileczk", "attention required",
+        "access denied", "verify you are human", "potwierdź", "checking your browser",
+        "sprawdzanie", "one more step"
+    )):
         return True
-    if "cf-browser-verification" in html.lower() or "challenge-platform" in html.lower():
-        return len(html) < 40000
+    hl = (html or "").lower()
+    if any(k in hl for k in (
+        "cf-browser-verification",
+        "cdn-cgi/challenge-platform",
+        "challenges.cloudflare.com/turnstile",
+        "just a moment...",
+    )):
+        return len(hl) < 150000
     return False
 
 
@@ -593,17 +603,25 @@ def fetch_esesja_via_browser(src: dict, now_label: str) -> tuple[list[dict], lis
         with SB(uc=True, xvfb=use_xvfb, locale="pl") as sb:
             sb.uc_open_with_reconnect(url, reconnect_time=6)
 
-            for attempt in range(3):
+            for attempt in range(4):
                 title = sb.get_title() or ""
                 html = sb.get_page_source() or ""
                 if not is_cloudflare_block(title, html):
                     break
-                print(f"  [DIAG {src['code']}] Próba {attempt + 1}/3 przejścia Cloudflare (Title='{title}')...")
+                print(
+                    f"  [DIAG {src['code']}] Próba {attempt + 1}/4 przejścia Cloudflare "
+                    f"(Title='{clean_text(title, 40)}', HTML={len(html)} B)..."
+                )
                 try:
-                    sb.uc_gui_click_captcha()
-                except Exception:
-                    pass
-                sb.sleep(5)
+                    if attempt % 2 == 0 and hasattr(sb, "uc_gui_click_captcha"):
+                        sb.uc_gui_click_captcha()
+                    elif hasattr(sb, "uc_gui_handle_captcha"):
+                        sb.uc_gui_handle_captcha()
+                    else:
+                        sb.uc_gui_click_captcha()
+                except Exception as cap_exc:
+                    print(f"  [DIAG {src['code']}] Captcha click info: {cap_exc}")
+                sb.sleep(6)
 
             title = sb.get_title() or ""
             html = sb.get_page_source() or ""
@@ -612,9 +630,11 @@ def fetch_esesja_via_browser(src: dict, now_label: str) -> tuple[list[dict], lis
             if is_cloudflare_block(title, html):
                 print(
                     f"  [WARN {src['code']}] Cloudflare nadal blokuje połączenie z IP tego serwera "
-                    f"(Title='{title}'). Jeśli to GitHub Actions (USA), potrzebny będzie Plan B z polskim IP."
+                    f"(Title='{clean_text(title, 40)}'). Jeśli to GitHub Actions (USA), potrzebny będzie Plan B z polskim IP."
                 )
                 return [], []
+
+
 
             home_soup = BeautifulSoup(html, "html.parser")
             home_url = sb.get_current_url() or url
@@ -632,6 +652,12 @@ def fetch_esesja_via_browser(src: dict, now_label: str) -> tuple[list[dict], lis
             # 2. Automatyczne odkrycie zakładek: Sesje, Komisje, Interpelacje, Uchwały, Głosowania, Transmisje
             sections = discover_esesja_sections(home_soup, home_url)
             print(f"  [DIAG {src['code']}] Odkryte zakładki eSesji: {[lbl for lbl, _ in sections]}")
+            if not sections:
+                sample_links = [
+                    (clean_text(a.get_text(" ", strip=True), 35), a["href"][:65])
+                    for a in home_soup.find_all("a", href=True)[:12]
+                ]
+                print(f"  [DIAG {src['code']}] Przykładowe linki eSesji: {sample_links}")
 
             for cat_label, sec_url in sections:
                 try:
