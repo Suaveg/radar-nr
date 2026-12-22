@@ -71,7 +71,6 @@ a {
   margin-top: auto;
 }
 
-/* Nagłówek aplikacji */
 .app-header {
   position: sticky;
   top: 0;
@@ -167,7 +166,6 @@ a {
   to { transform: rotate(360deg); }
 }
 
-/* Główny kontener */
 main {
   max-width: 860px;
   margin: 0 auto;
@@ -182,7 +180,6 @@ main {
   display: block;
 }
 
-/* Baner instalacji */
 .install-banner {
   display: flex;
   align-items: center;
@@ -202,7 +199,6 @@ main {
   margin-top: 3px;
 }
 
-/* Karta najbliższego posiedzenia */
 .hero-meeting {
   display: flex;
   flex-direction: column;
@@ -211,7 +207,7 @@ main {
   background: linear-gradient(145deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.06));
   border: 1.5px solid rgba(245, 158, 11, 0.5);
   border-radius: 22px;
-  padding: 18px 18px;
+  padding: 18px;
   margin-bottom: 16px;
   cursor: pointer;
   box-shadow: var(--shadow);
@@ -245,7 +241,6 @@ main {
   font-weight: 800;
 }
 
-/* Wyszukiwarka i filtry */
 .controls {
   margin-bottom: 16px;
 }
@@ -347,12 +342,11 @@ main {
   background: rgba(148, 163, 184, 0.22);
 }
 
-/* Kafelki wpisów — układ jak w aplikacji mobilnej */
 .card {
   background: var(--card);
   border: 1px solid var(--card-border);
   border-radius: 22px;
-  padding: 18px 18px;
+  padding: 18px;
   margin-bottom: 16px;
   box-shadow: var(--shadow);
 }
@@ -460,7 +454,6 @@ main {
   height: 18px;
 }
 
-/* Terminarz */
 .ics-card {
   display: flex;
   flex-direction: column;
@@ -534,7 +527,6 @@ main {
   color: var(--muted);
 }
 
-/* Sekcje ustawień i formularzy */
 .section-head {
   display: flex;
   align-items: center;
@@ -784,7 +776,6 @@ main {
   transform: translateX(-50%) translateY(0);
 }
 
-/* Dolna nawigacja — pełna wysokość bez przycinania */
 .bottom-nav {
   position: fixed;
   left: 0;
@@ -854,23 +845,66 @@ main {
   display: inline-flex;
 }
 
-@media (min-width: 769px) {
-  .mode-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* 1. Chrome na komputerze */
+:root[data-surface="desktop-browser"] main {
+  max-width: 980px;
+}
 
-  .ics-card {
-    flex-direction: row;
-    align-items: center;
-  }
+:root[data-surface="desktop-browser"] .entry-link {
+  font-size: 17px;
+}
 
-  .entry-footer {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
+:root[data-surface="desktop-browser"] .mode-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 
-  .card-actions {
-    display: flex;
-  }
+:root[data-surface="desktop-browser"] .ics-card {
+  flex-direction: row;
+  align-items: center;
+}
+
+:root[data-surface="desktop-browser"] .entry-footer {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+:root[data-surface="desktop-browser"] .card-actions {
+  display: flex;
+}
+
+/* 2. Chrome na telefonie */
+:root[data-surface="mobile-browser"] .app-header {
+  padding-top: 12px;
+}
+
+:root[data-surface="mobile-browser"] .entry-link {
+  font-size: 19px;
+}
+
+/* 3. Zainstalowana aplikacja na telefonie (PWA / TWA) */
+:root[data-surface="mobile-app"] .app-header {
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+}
+
+:root[data-surface="mobile-app"] .card {
+  border-radius: 24px;
+  padding: 20px 18px;
+  margin-bottom: 18px;
+}
+
+:root[data-surface="mobile-app"] .entry-link {
+  font-size: 21px;
+  line-height: 1.32;
+}
+
+:root[data-surface="mobile-app"] .entry-footer {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+:root[data-surface="mobile-app"] .card-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
 }
