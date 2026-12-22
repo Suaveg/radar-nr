@@ -836,7 +836,7 @@ main {
   display: inline-flex;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   body {
     font-size: 16px;
   }
@@ -872,7 +872,7 @@ main {
   }
 
   .entry-link {
-    font-size: 16.5px;
+    font-size: 26.5px;
     line-height: 1.42;
   }
 
@@ -882,7 +882,7 @@ main {
   }
 
   .mini-btn {
-    min-height: 40px;
+    min-height: 50px;
     padding: 0 12px;
   }
 
@@ -959,6 +959,36 @@ main {
   .nav-inner button {
     min-height: 64px;
     font-size: 0.78rem;
+  }
+
+  .nav-inner button svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+/* Jawne powiększenie na telefonach (bez polegania na rem) */
+@media (max-width: 768px), (pointer: coarse) {
+  .chip,
+  .chips.jst-scroll .chip {
+    min-height: 50px;
+    padding: 0 16px;
+    font-size: 16px;
+  }
+
+  .entry-link {
+    font-size: 19px;
+    line-height: 1.44;
+  }
+
+  .mini-btn {
+    min-height: 46px;
+    padding: 0 14px;
+    font-size: 15px;
+  }
+
+  .nav-inner button {
+    min-height: 64px;
+    font-size: 13px;
   }
 
   .nav-inner button svg {
