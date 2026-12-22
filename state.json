@@ -1,0 +1,459 @@
+{
+  "seen_items": [
+    "af4a9fe89c07d1",
+    "3736c46932eeeb",
+    "cbbed5fc3fa916",
+    "2c57594f81743d",
+    "ddee8373778c5f",
+    "daa7574ab64510",
+    "d8991124a51b0f",
+    "77c1f84c932fc7",
+    "4be22b0929e3a8",
+    "192293ad7a6c0d",
+    "f32df66eaf4c3b",
+    "0fbb9a2b16e825",
+    "dd8e1f2e26e7a9",
+    "d4fb66cebaab2e",
+    "4db76f16f67641",
+    "ccba7902b12930",
+    "37e82a44fac8b9",
+    "e46791e66903f9",
+    "e0fccfa5a0e854",
+    "cb6934d49f5966",
+    "134b737b828d27",
+    "a0f57b9aff1e29",
+    "7f3da6f5ebe199",
+    "b3a332f238d475",
+    "f8fe1f83434571",
+    "47e2c68d3d8e2b",
+    "f8508d8c13e33b",
+    "3ee3967e532963",
+    "c4e2f511f27083",
+    "583368089d8a70",
+    "3a88037037db50",
+    "d0c683bb88707c",
+    "2755f1fa7d62b4",
+    "4f4582229920f7",
+    "d6f2cb0a16d7cd",
+    "4dc50e1b8d4e29",
+    "73ad8aa64d5786",
+    "c1801e6b965af2",
+    "47bca7643fed74",
+    "82f84b8ae9a4a9",
+    "4dc156dadfa318",
+    "37bbc2eec2ceb6",
+    "1c48c4fc073a90",
+    "9e8b80f7e02166",
+    "722aa32c478625",
+    "c2d3ea125beee7",
+    "4ad69f32ac4837",
+    "a9fbf4c87a3ea5",
+    "cce39df2985f2e",
+    "1c1236ffc149a2",
+    "0e3e3ef86e91b9",
+    "75f108535861d8",
+    "f4914a2068e0fc",
+    "13db09630037ea"
+  ],
+  "inspected_urls": [
+    "https://bip.gmina.nowaruda.pl/artykul/informacja-o-posiedzeniu-komisji-spraw-spolecznych-bezpieczenstwa-i-porzadku-publicznego-w-dniu-30-grudnia-2026-r-w-sali-remizy-ochotniczej-strazy-pozarnej-w-bozkowie-57-441-bozkow-89g",
+    "https://bip.gmina.nowaruda.pl/artykul/informacja-o-posiedzeniu-komisji-rozwoju-gospodarczego-w-dniu-30-grudnia-2026-r-w-sali-remizy-ochotniczej-strazy-pozarnej-w-bozkowie-57-441-bozkow-89g",
+    "https://bip.gmina.nowaruda.pl/artykul/informacja-o-posiedzeniu-komisji-oswiaty-kultury-sportu-i-zdrowia-w-dniu-30-grudnia-2026-r-w-sali-remizy-ochotniczej-strazy-pozarnej-w-bozkowie-57-441-bozkow-89g",
+    "https://bip.gmina.nowaruda.pl/attachments/20347/download/zawiadomienie",
+    "https://bip.gmina.nowaruda.pl/artykul/informacja-o-posiedzeniu-komisji-budzetu-i-finansow-w-dniu-30-grudnia-2026-r-w-sali-remizy-ochotniczej-strazy-pozarnej-w-bozkowie-57-441-bozkow-89g"
+  ],
+  "items": [
+    {
+      "id": "ccba7902b12930",
+      "s": "BIP-MNR",
+      "d": "22.12 10:32",
+      "t": "Polityce prywatności",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=258&bsc=N"
+    },
+    {
+      "id": "47e2c68d3d8e2b",
+      "s": "BIP-MNR",
+      "d": "22.12 10:32",
+      "t": "Przejdź do mapy serwisu Alt + 8",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=10&bsc=N"
+    },
+    {
+      "id": "7f3da6f5ebe199",
+      "s": "BIP-MNR",
+      "d": "22.12 10:32",
+      "t": "Przydatne informacje",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=3"
+    },
+    {
+      "id": "f32df66eaf4c3b",
+      "s": "BIP-MNR",
+      "d": "22.12 10:32",
+      "t": "Aktualności",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=255&bsc=N"
+    },
+    {
+      "id": "c1801e6b965af2",
+      "s": "BIP-MNR",
+      "d": "22.12 10:32",
+      "t": "Informacje dla mieszkańców",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=348&bsc=N"
+    },
+    {
+      "id": "e0fccfa5a0e854",
+      "s": "BIP-MNR",
+      "d": "22.12 10:32",
+      "t": "Pomoc Ukrainie",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=479&bsc=N"
+    },
+    {
+      "id": "c4e2f511f27083",
+      "s": "BIP-MNR",
+      "d": "22.12 10:32",
+      "t": "Koronawirus",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=447&bsc=N"
+    },
+    {
+      "id": "f4914a2068e0fc",
+      "s": "BIP-MNR",
+      "d": "22.12 10:32",
+      "t": "Jakość powietrza",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=349&bsc=N"
+    },
+    {
+      "id": "d0c683bb88707c",
+      "s": "BIP-MNR",
+      "d": "22.12 10:32",
+      "t": "Ostrzeżenia meteorologiczne",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=350&bsc=N"
+    },
+    {
+      "id": "0fbb9a2b16e825",
+      "s": "BIP-MNR",
+      "d": "22.12 10:32",
+      "t": "Informacja na temat dystrybucji tabletek jodku potasu w przypadku wystąpienia zdarzenia radiacyjnego",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=489&bsc=N"
+    },
+    {
+      "id": "d4fb66cebaab2e",
+      "s": "BIP-MNR",
+      "d": "22.12 10:32",
+      "t": "Obwieszczenie w sprawie przeprowadzenia kwalifikacji wojskowej.",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=522&bsc=N"
+    },
+    {
+      "id": "2755f1fa7d62b4",
+      "s": "BIP-MNR",
+      "d": "22.12 10:32",
+      "t": "SIM SUDETY Społeczna Inicjatywa Mieszkaniowa",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=534&bsc=N"
+    },
+    {
+      "id": "13db09630037ea",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "Parking za budynkiem Urzędu Gminy Nowa Ruda wyłączony z użytkowania",
+      "u": "https://bip.gmina.nowaruda.pl/artykul/parking-za-budynkiem-urzedu-gminy-nowa-ruda-wylaczony-z-uzytkowania"
+    },
+    {
+      "id": "37e82a44fac8b9",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "Ważna informacja",
+      "u": "https://bip.gmina.nowaruda.pl/artykul/wazna-informacja"
+    },
+    {
+      "id": "47bca7643fed74",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "Dokumenty prześlesz ePUAP-em tylko do końca roku",
+      "u": "https://bip.gmina.nowaruda.pl/artykul/dokumenty-przeslesz-epuap-em-tylko-do-konca-roku"
+    },
+    {
+      "id": "82f84b8ae9a4a9",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "Witamy na nowej stronie Biuletynu Informacji Publicznej",
+      "u": "https://bip.gmina.nowaruda.pl/artykul/witamy-na-nowej-stronie-biuletynu-informacji-publicznej"
+    },
+    {
+      "id": "77c1f84c932fc7",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "Informacje o planowanych pomiarach pól elektromagnetycznych realizowanych przez Laboratorium Badań Środowiskowych NetWorks",
+      "u": "https://bip.gmina.nowaruda.pl/artykul/informacje-o-planowanych-pomiarach-pol-elektromagnetycznych-realizowanych-przez-laboratorium-badan-srodowiskowych-networks"
+    },
+    {
+      "id": "cce39df2985f2e",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "Taryfa dla zbiorowego zaopatrzenia w wodę",
+      "u": "https://bip.gmina.nowaruda.pl/artykul/taryfa-dla-zbiorowego-zaopatrzenia-w-wode"
+    },
+    {
+      "id": "722aa32c478625",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "Zobacz wszystkie",
+      "u": "https://bip.gmina.nowaruda.pl/artykuly/tablica-ogloszen"
+    },
+    {
+      "id": "3ee3967e532963",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "276/XXXVIII/26",
+      "u": "https://bip.gmina.nowaruda.pl/uchwala/u-276-xxxviii-26"
+    },
+    {
+      "id": "37bbc2eec2ceb6",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "278/XXXVIII/26",
+      "u": "https://bip.gmina.nowaruda.pl/uchwala/u-278-xxxviii-26"
+    },
+    {
+      "id": "0e3e3ef86e91b9",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "277/XXXVIII/26",
+      "u": "https://bip.gmina.nowaruda.pl/uchwala/u-277-xxxviii-26"
+    },
+    {
+      "id": "9e8b80f7e02166",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "275/XXXVIII/26",
+      "u": "https://bip.gmina.nowaruda.pl/uchwala/u-275-xxxviii-26"
+    },
+    {
+      "id": "dd8e1f2e26e7a9",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "274/XXXVIII/26",
+      "u": "https://bip.gmina.nowaruda.pl/uchwala/u-274-xxxviii-26"
+    },
+    {
+      "id": "e46791e66903f9",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "Informacja o posiedzeniu Komisji Rozwoju Gospodarczego w dniu 30 grudnia 2026 r. w sali remizy Ochotniczej Straży Pożarnej w Bożkowie, 57-441 Bożków 89G",
+      "u": "https://bip.gmina.nowaruda.pl/artykul/informacja-o-posiedzeniu-komisji-rozwoju-gospodarczego-w-dniu-30-grudnia-2026-r-w-sali-remizy-ochotniczej-strazy-pozarnej-w-bozkowie-57-441-bozkow-89g"
+    },
+    {
+      "id": "583368089d8a70",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "Informacja o posiedzeniu Komisji Spraw Społecznych, Bezpieczeństwa i Porządku Publicznego w dniu 30 grudnia 2026 r. w sali remizy Ochotniczej Straży Pożarnej w Bożkowie, 57-441 Bożków 89G",
+      "u": "https://bip.gmina.nowaruda.pl/artykul/informacja-o-posiedzeniu-komisji-spraw-spolecznych-bezpieczenstwa-i-porzadku-publicznego-w-dniu-30-grudnia-2026-r-w-sali-remizy-ochotniczej-strazy-pozarnej-w-bozkowie-57-441-bozkow-89g"
+    },
+    {
+      "id": "1c1236ffc149a2",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "Informacja o posiedzeniu Komisji Oświaty, Kultury, Sportu i Zdrowia w dniu 30 grudnia 2026 r. w sali remizy Ochotniczej Straży Pożarnej w Bożkowie, 57-441 Bożków 89G",
+      "u": "https://bip.gmina.nowaruda.pl/artykul/informacja-o-posiedzeniu-komisji-oswiaty-kultury-sportu-i-zdrowia-w-dniu-30-grudnia-2026-r-w-sali-remizy-ochotniczej-strazy-pozarnej-w-bozkowie-57-441-bozkow-89g"
+    },
+    {
+      "id": "1c48c4fc073a90",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "Informacja o posiedzeniu Komisji Budżetu i Finansów w dniu 30 grudnia 2026 r. w sali remizy Ochotniczej Straży Pożarnej w Bożkowie, 57-441 Bożków 89G",
+      "u": "https://bip.gmina.nowaruda.pl/artykul/informacja-o-posiedzeniu-komisji-budzetu-i-finansow-w-dniu-30-grudnia-2026-r-w-sali-remizy-ochotniczej-strazy-pozarnej-w-bozkowie-57-441-bozkow-89g"
+    },
+    {
+      "id": "4ad69f32ac4837",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "zawiadomienie . Plik w formacie: pdf . Rozmiar pliku: 191 kB . Otwiera się w nowej karcie.",
+      "u": "https://bip.gmina.nowaruda.pl/attachments/20347/download/zawiadomienie"
+    },
+    {
+      "id": "af4a9fe89c07d1",
+      "s": "BIP-GNR",
+      "d": "22.12 10:32",
+      "t": "Zapisz do PDF . Ta sama treść dostępna jest na bieżącej stronie",
+      "u": "https://bip.gmina.nowaruda.pl/zapisz-do-pdf/zawiadomienie-o-xxxix-sesja-rady-gminy-nowa-ruda-ktora-odbedzie-sie-30-grudnia-2026-roku-o-godz-9-30-w-sali-remizy-ochotniczej-strazy-pozarnej-w-bozkowie-57-441-bozkow-89g"
+    },
+    {
+      "id": "a0f57b9aff1e29",
+      "s": "BIP-RAD",
+      "d": "22.12 10:33",
+      "t": "Polityce prywatności",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=22&bsc=N"
+    },
+    {
+      "id": "f8508d8c13e33b",
+      "s": "BIP-RAD",
+      "d": "22.12 10:33",
+      "t": "Przejdź do mapy serwisu Alt + 8",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=10&bsc=N"
+    },
+    {
+      "id": "4dc156dadfa318",
+      "s": "BIP-RAD",
+      "d": "22.12 10:33",
+      "t": "Przydatne informacje",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=3"
+    },
+    {
+      "id": "73ad8aa64d5786",
+      "s": "BIP-RAD",
+      "d": "22.12 10:33",
+      "t": "DOSTĘP DO INFORMACJI PUBLICZNEJ",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=120&bsc=N"
+    },
+    {
+      "id": "d6f2cb0a16d7cd",
+      "s": "BIP-RAD",
+      "d": "22.12 10:33",
+      "t": "Informacje nieudostępnione w BIP-ie",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=335&bsc=N"
+    },
+    {
+      "id": "192293ad7a6c0d",
+      "s": "BIP-RAD",
+      "d": "22.12 10:33",
+      "t": "Ponowne wykorzystywanie",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=614&bsc=N"
+    },
+    {
+      "id": "cb6934d49f5966",
+      "s": "BIP-RAD",
+      "d": "22.12 10:33",
+      "t": "Warunki ponownego wykorzystywania informacji sektora publicznego",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=615&bsc=N"
+    },
+    {
+      "id": "75f108535861d8",
+      "s": "BIP-RAD",
+      "d": "22.12 10:33",
+      "t": "Ponowne wykorzystywanie informacji sektora publicznego na wniosek",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=336&bsc=N"
+    },
+    {
+      "id": "d8991124a51b0f",
+      "s": "BIP-RAD",
+      "d": "22.12 10:33",
+      "t": "CENTRALNY REJESTR UMÓW JSFP",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=1307&bsc=N"
+    },
+    {
+      "id": "4db76f16f67641",
+      "s": "BIP-RAD",
+      "d": "22.12 10:33",
+      "t": "Rada Miejska",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=122&bsc=N"
+    },
+    {
+      "id": "a9fbf4c87a3ea5",
+      "s": "BIP-RAD",
+      "d": "22.12 10:33",
+      "t": "Skład Rady Miejskiej",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=123&bsc=N"
+    },
+    {
+      "id": "cbbed5fc3fa916",
+      "s": "BIP-RAD",
+      "d": "22.12 10:33",
+      "t": "Kadencja 2014 - 2018",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=431&bsc=N"
+    },
+    {
+      "id": "4dc50e1b8d4e29",
+      "s": "BIP-PKL",
+      "d": "22.12 10:33",
+      "t": "Komunikaty / informacje ogólne",
+      "u": "https://bip.powiat.klodzko.pl/838/komunikaty.html"
+    },
+    {
+      "id": "2c57594f81743d",
+      "s": "BIP-PKL",
+      "d": "22.12 10:33",
+      "t": "Dostępny urząd",
+      "u": "https://bip.powiat.klodzko.pl/3976/dostepny-urzad.html"
+    },
+    {
+      "id": "ddee8373778c5f",
+      "s": "BIP-PKL",
+      "d": "22.12 10:33",
+      "t": "Koordynator ds. dostępności",
+      "u": "https://bip.powiat.klodzko.pl/3966/koordynator-ds-dostepnosci.html"
+    },
+    {
+      "id": "c2d3ea125beee7",
+      "s": "BIP-PKL",
+      "d": "22.12 10:33",
+      "t": "Tłumacz języka migowego",
+      "u": "https://bip.powiat.klodzko.pl/3968/tlumacz-jezyka-migowego.html"
+    },
+    {
+      "id": "daa7574ab64510",
+      "s": "BIP-PKL",
+      "d": "22.12 10:33",
+      "t": "Wniosek o zapewnienie dostępności",
+      "u": "https://bip.powiat.klodzko.pl/3969/wniosek-o-zapewnienie-dostepnosci.html"
+    },
+    {
+      "id": "b3a332f238d475",
+      "s": "BIP-PKL",
+      "d": "22.12 10:33",
+      "t": "Plany działań na rzecz poprawy zapewnienia dostępności",
+      "u": "https://bip.powiat.klodzko.pl/5436/plany-dzialan-na-rzecz-poprawy-zapewnienia-dostepnosci-osobom-ze-szczegolnymi-potrzebami-w-starostwie-powiatowym-w-klodzku.html"
+    },
+    {
+      "id": "3736c46932eeeb",
+      "s": "BIP-PKL",
+      "d": "22.12 10:33",
+      "t": "Raport o stanie zapewnienia dostępności osobom ze szczególnymi potrzebami",
+      "u": "https://bip.powiat.klodzko.pl/3967/raport-o-stanie-zapewnienia-dostepnosci-osobom-ze-szczegolnymi-potrzebami.html"
+    },
+    {
+      "id": "4be22b0929e3a8",
+      "s": "BIP-PKL",
+      "d": "22.12 10:33",
+      "t": "Informacje o powiecie",
+      "u": "https://bip.powiat.klodzko.pl/826/informacje-o-powiecie.html"
+    },
+    {
+      "id": "f8fe1f83434571",
+      "s": "BIP-PKL",
+      "d": "22.12 10:33",
+      "t": "Statut Powiatu",
+      "u": "https://bip.powiat.klodzko.pl/827/statut-powiatu.html"
+    },
+    {
+      "id": "4f4582229920f7",
+      "s": "BIP-PKL",
+      "d": "22.12 10:33",
+      "t": "Raport o stanie powiatu",
+      "u": "https://bip.powiat.klodzko.pl/828/raport-o-stanie-powiatu.html"
+    },
+    {
+      "id": "134b737b828d27",
+      "s": "BIP-PKL",
+      "d": "22.12 10:33",
+      "t": "Odznaki Honorowe Powiatu Kłodzkiego",
+      "u": "https://bip.powiat.klodzko.pl/6659/odznaki-honorowe-powiatu-klodzkiego.html"
+    },
+    {
+      "id": "3a88037037db50",
+      "s": "BIP-PKL",
+      "d": "22.12 10:33",
+      "t": "Doroczna Nagroda Starosty RÓŻA KŁODZKA",
+      "u": "https://bip.powiat.klodzko.pl/7796/doroczna-nagroda-starosty-roza-klodzka.html"
+    }
+  ],
+  "events": [
+    {
+      "id": "c007bb21dcffad",
+      "s": "BIP-GNR",
+      "k": "K",
+      "at": 1798615800,
+      "d": "30.12 08:30",
+      "t": "Komisja Spraw Społecznych, Bezpieczeństwa i Porządku Publicznego Porządek posiedzenia",
+      "u": "https://bip.gmina.nowaruda.pl/attachments/20350/download/informacja",
+      "ocr": false
+    }
+  ],
+  "ts": 1797931973,
+  "sent_ev_push": {}
+}

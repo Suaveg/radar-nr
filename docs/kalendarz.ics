@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Radar Samorzadowy NR//PL
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Radar Samorządowy (Sesje i Komisje)
+X-WR-TIMEZONE:Europe/Warsaw
+BEGIN:VEVENT
+UID:c007bb21dcffad@radar-nr.local
+DTSTAMP:20261222T093321Z
+DTSTART:20261230T073000Z
+DTEND:20261230T093000Z
+SUMMARY:[BIP-GNR] KOMISJA: Komisja Spraw Społecznych  Bezpieczeństwa i Porządku Publicznego Porządek posiedzenia
+DESCRIPTION:Źródło: BIP-GNR\nLink: https://bip.gmina.nowaruda.pl/attachments/20350/download/informacja
+URL:https://bip.gmina.nowaruda.pl/attachments/20350/download/informacja
+END:VEVENT
+END:VCALENDAR
