@@ -1,6 +1,6 @@
 {
-  "ts": 1797935299,
-  "updated_label": "22.12.2026 12:49",
+  "ts": 1797940663,
+  "updated_label": "22.12.2026 12:59",
   "sources": [
     {
       "code": "ES-MNR",
@@ -40,6 +40,13 @@
     }
   ],
   "items": [
+    {
+      "id": "174dee97f290f4",
+      "s": "BIP-RAD",
+      "d": "22.12 12:59",
+      "t": "Posiedzenie komisji w dn. 28.12.2026r.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1137&id=5833"
+    },
     {
       "id": "4e095d1a370f11",
       "s": "BIP-GNR",
