@@ -198,8 +198,41 @@ def committee_allowed(title: str, cal_cfg: dict) -> tuple[bool, str]:
     return False, "S"
 
 
+
+def fetch_via_worker_proxy(url: str, timeout: int = 20):
+    worker_url = os.environ.get("PUSH_WORKER_URL", "").strip().rstrip("/")
+    worker_secret = os.environ.get("PUSH_API_SECRET", "").strip()
+    if not (worker_url and worker_secret):
+        return None
+    host = urlparse(url).netloc.lower()
+    if "esesja.pl" not in host:
+        return None
+    try:
+        proxy_url = f"{worker_url}/proxy"
+        resp = requests.get(
+            proxy_url,
+            params={"url": url},
+            headers={"Authorization": f"Bearer {worker_secret}"},
+            timeout=timeout,
+        )
+        if resp.status_code < 400:
+            # Normalize resp.url to target URL for relative link resolution
+            resp.url = url
+            return resp
+        print(f"  [WARN] Worker /proxy zwrócił HTTP {resp.status_code} dla {url}")
+        return None
+    except Exception as exc:
+        print(f"  [WARN] Błąd Worker /proxy dla {url}: {exc}")
+        return None
+
+
 def fetch_url(url: str, timeout: int = 18, referer: str | None = None):
-    """Pobiera URL przez requests.Session; przy 403/503/błędzie sieci próbuje curl_cffi (Chrome TLS)."""
+    """Pobiera URL przez Worker /proxy (dla eSesja), requests.Session lub curl_cffi."""
+    if "esesja.pl" in urlparse(url).netloc.lower():
+        proxied = fetch_via_worker_proxy(url, timeout=max(timeout, 20))
+        if proxied is not None:
+            return proxied
+
     extra_headers = {}
     if referer:
         extra_headers["Referer"] = referer
@@ -245,7 +278,6 @@ def fetch_url(url: str, timeout: int = 18, referer: str | None = None):
 
     print(f"  [WARN] Błąd pobierania {url}: {last_err}{diag_extra}")
     return None
-
 
 def is_nav_chrome(a_tag, text: str) -> bool:
     low = text.lower()
@@ -990,9 +1022,7 @@ def inspect_entry_for_events(entry: dict, src: dict) -> list[dict]:
     if not src.get("extract_pdf_dates", True):
         return events
 
-    # Nie pobieraj osobno stron eSesji przez requests (już przeskanowane w sesji przeglądarki)
-    if "esesja.pl" in urlparse(entry["u"]).netloc.lower():
-        return events
+    # Strony eSesji również przechodzą przez Worker /proxy w fetch_url
 
     resp = fetch_url(entry["u"], timeout=15, referer=src["url"])
     if not resp:
