@@ -198,7 +198,7 @@ function parseEventDateParts(ev) {
 }
 
 function parseEventTimestampFromText(text) {
-  const m = String(text || "").match(/\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b/);
+  const m = String(text || "").match(/\b(\d{1,2})\.(\d{1,2})\.(\d{4})(?!\d)/);
   if (!m) return null;
   const day = Number(m[1]);
   const month = Number(m[2]) - 1;
