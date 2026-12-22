@@ -15,9 +15,17 @@ import requests
 from bs4 import BeautifulSoup
 
 try:
-    import fitz  # PyMuPDF
+    from curl_cffi import requests as cffi_requests
 except ImportError:
-    fitz = None
+    cffi_requests = None
+
+try:
+    import pymupdf as fitz
+except ImportError:
+    try:
+        import fitz  # PyMuPDF fallback
+    except ImportError:
+        fitz = None
 
 try:
     import pytesseract
@@ -38,11 +46,20 @@ except ImportError:
     WebPushException = Exception
 
 TZ = ZoneInfo("Europe/Warsaw")
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 RadarSamorzadowy/2.0",
-    "Accept-Language": "pl-PL,pl;q=0.9,en;q=0.5",
+
+BROWSER_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Accept-Language": "pl-PL,pl;q=0.9,en-US;q=0.8,en;q=0.7",
+    "Upgrade-Insecure-Requests": "1",
 }
+
+SESSION = requests.Session()
+SESSION.headers.update(BROWSER_HEADERS)
 
 SOURCES_FILE = "sources.json"
 STATE_FILE = "state.json"
@@ -95,6 +112,21 @@ COMMITTEE_NAME_RE = re.compile(
     re.IGNORECASE,
 )
 
+SKIP_NAV_WORDS = (
+    "rejestr zmian", "mapa serwisu", "mapa biuletynu", "instrukcja obsługi",
+    "polityka prywatności", "polityce prywatności", "polityki prywatności",
+    "deklaracja dostępności", "ostatnie zmiany", "strona główna", "przejdź do",
+    "wróć na początek", "alt +", "alt+", "przydatne informacje", "aktualności",
+    "cookies", "cookie", "rodo", "redakcja bip", "redakcja serwisu", "kontakt",
+    "pomoc", "wersja kontrastowa", "wysoki kontrast", "powiększ czcionkę",
+    "pomniejsz czcionkę", "szukaj w bip", "wyszukiwarka", "logowanie", "zaloguj",
+    "archiwum bip", "powrót", "więcej", "czytaj więcej", "zobacz więcej",
+    "zobacz wszystkie", "podmiot udostępniający", "statystyki", "dane teleadresowe",
+    "godziny pracy", "menu główne", "nawigacja", "skróty klawiszowe",
+    "panel redakcyjny", "drukuj", "wersja do druku", "następna", "poprzednia",
+    "pierwsza", "ostatnia", "dostępny urząd", "bip.gov.pl",
+)
+
 
 def clean_text(text: str, max_len: int | None = None) -> str:
     cleaned = " ".join((text or "").split())
@@ -137,14 +169,126 @@ def committee_allowed(title: str, cal_cfg: dict) -> tuple[bool, str]:
     return False, "S"
 
 
-def fetch_url(url: str, timeout: int = 15, stream: bool = False) -> requests.Response | None:
+def fetch_url(url: str, timeout: int = 18, referer: str | None = None):
+    """Pobiera URL przez requests.Session; przy 403/503/błędzie sieci próbuje curl_cffi (Chrome TLS)."""
+    extra_headers = {}
+    if referer:
+        extra_headers["Referer"] = referer
+
+    last_err = None
+    last_resp = None
+
+    # 1. Próba standardowa (requests.Session z pełnymi nagłówkami Chrome)
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=timeout, stream=stream)
-        resp.raise_for_status()
-        return resp
+        resp = SESSION.get(url, headers=extra_headers, timeout=timeout)
+        if resp.status_code < 400:
+            return resp
+        last_resp = resp
+        last_err = f"HTTP {resp.status_code}"
     except Exception as exc:
-        print(f"  [WARN] Błąd pobierania {url}: {exc}")
-        return None
+        last_err = str(exc)
+
+    # 2. Fallback: curl_cffi (impersonacja odcisku TLS/HTTP2 przeglądarki Chrome)
+    if cffi_requests is not None:
+        try:
+            cffi_headers = {
+                "Accept-Language": "pl-PL,pl;q=0.9,en-US;q=0.8,en;q=0.7",
+            }
+            if referer:
+                cffi_headers["Referer"] = referer
+            resp2 = cffi_requests.get(
+                url,
+                impersonate="chrome",
+                headers=cffi_headers,
+                timeout=timeout,
+            )
+            if resp2.status_code < 400:
+                return resp2
+            last_resp = resp2
+            last_err = f"curl_cffi HTTP {resp2.status_code}"
+        except Exception as exc:
+            last_err = f"{last_err} | curl_cffi: {exc}"
+
+    diag_extra = ""
+    if last_resp is not None:
+        srv = last_resp.headers.get("Server", "-")
+        cf = last_resp.headers.get("CF-Ray", "-")
+        snippet = clean_text(getattr(last_resp, "text", "") or "", 140)
+        diag_extra = f" | Server={srv} CF-Ray={cf} | Body='{snippet}'"
+
+    print(f"  [WARN] Błąd pobierania {url}: {last_err}{diag_extra}")
+    return None
+
+
+def is_nav_chrome(a_tag, text: str) -> bool:
+    low = text.lower()
+    if any(skip in low for skip in SKIP_NAV_WORDS):
+        return True
+    if low.isdigit() or len(low) <= 2:
+        return True
+
+    for parent in a_tag.parents:
+        pname = getattr(parent, "name", "")
+        if pname in ("header", "nav", "footer", "aside"):
+            return True
+        if pname in ("div", "ul", "section"):
+            pid = str(parent.get("id") or "").lower()
+            pcls = " ".join(str(c) for c in (parent.get("class") or [])).lower()
+            attrs = f"{pid} {pcls}"
+            # Nigdy nie odrzucaj właściwych kontenerów treści (np. #skip-tresc, #printArea)
+            if any(safe in attrs for safe in ("tresc", "printarea", "main-content", "bip-content")):
+                continue
+            if any(k in attrs for k in (
+                "skiplink", "skip-link", "skip-nav", "header", "footer", "stopka",
+                "naglow", "accessibility", "cookie", "wcag", "top-menu", "topbar",
+                "leftmenu", "rightmenu", "bipmenu", "sidebar", "menu_gorne",
+                "menu_lewe", "breadcrumbs", "okruszki", "pagination", "pager"
+            )):
+                return True
+    return False
+
+
+def find_main_links(soup: BeautifulSoup) -> tuple[list, str]:
+    """
+    Odnajduje linki <a> z głównej części strony (z pominięciem lewego menu, nagłówka i stopki).
+    Automatycznie wykorzystuje WCAG skip-linki (np. #skip-tresc na biuletyn.net, #printArea na BIP Powiatu).
+    """
+    # 1. Sprawdź WCAG skip-linki ("Przejdź do treści...")
+    for a in soup.find_all("a", href=True)[:15]:
+        href = a["href"].strip()
+        txt = a.get_text(" ", strip=True).lower()
+        if href.startswith("#") and len(href) > 1 and ("treś" in txt or "tresc" in txt or "zawarto" in txt):
+            target_id = href[1:]
+            target = soup.find(id=target_id) or soup.find(attrs={"name": target_id})
+            if target:
+                inside = target.find_all("a", href=True)
+                if len(inside) >= 3:
+                    return inside, f"#{target_id} (wrapper)"
+                # Jeśli #skip-tresc to pusty znacznik <a id="skip-tresc"></a> przed treścią:
+                parent = target.parent
+                if parent and parent.name not in ("body", "html"):
+                    parent_links = parent.find_all("a", href=True)
+                    if 3 <= len(parent_links) <= 450:
+                        return parent_links, f"parent(#{target_id})<{parent.name}>"
+                # Ostatecznie linki występujące w DOM PO znaczniku #skip-tresc (przed stopką)
+                after = target.find_all_next("a", href=True)
+                if after:
+                    return after, f"after(#{target_id})"
+
+    # 2. Znane selektory głównej treści polskich BIP-ów (wymagamy >= 3 linków)
+    for sel in (
+        "#printArea", "#skip-tresc", "main", "[role='main']",
+        "#tresc", ".tresc", "#bipContent", ".bip-content",
+        "#main-content", ".main-content", "#content", ".content", "article"
+    ):
+        node = soup.select_one(sel)
+        if node:
+            links = node.find_all("a", href=True)
+            if len(links) >= 3:
+                return links, sel
+
+    # 3. Fallback: cała strona
+    return soup.find_all("a", href=True), "full-soup"
 
 
 def parse_rss_xml(content: bytes, src: dict, now_label: str) -> list[dict]:
@@ -154,7 +298,6 @@ def parse_rss_xml(content: bytes, src: dict, now_label: str) -> list[dict]:
     except ET.ParseError:
         return entries
 
-    # RSS 2.0
     for item in root.findall(".//item")[:12]:
         title = clean_text(item.findtext("title") or "")
         link = (item.findtext("link") or src["url"]).strip()
@@ -167,7 +310,6 @@ def parse_rss_xml(content: bytes, src: dict, now_label: str) -> list[dict]:
                 "u": link,
             })
 
-    # Atom fallback
     if not entries:
         ns = {"a": "http://www.w3.org/2005/Atom"}
         for entry in root.findall(".//a:entry", ns)[:12]:
@@ -185,42 +327,6 @@ def parse_rss_xml(content: bytes, src: dict, now_label: str) -> list[dict]:
     return entries
 
 
-SKIP_NAV_WORDS = (
-    "rejestr zmian", "mapa serwisu", "instrukcja obsługi", "polityka prywatności",
-    "polityce prywatności", "polityki prywatności", "deklaracja dostępności",
-    "ostatnie zmiany", "strona główna", "przejdź do", "alt +", "alt+",
-    "przydatne informacje", "aktualności", "cookies", "cookie", "rodo",
-    "redakcja bip", "redakcja serwisu", "kontakt", "pomoc", "wersja kontrastowa",
-    "wysoki kontrast", "powiększ czcionkę", "pomniejsz czcionkę", "szukaj w bip",
-    "wyszukiwarka", "logowanie", "zaloguj", "archiwum bip", "powrót", "więcej",
-    "czytaj więcej", "zobacz więcej", "zobacz wszystkie", "podmiot udostępniający",
-    "statystyki", "dane teleadresowe", "godziny pracy", "menu główne",
-    "nawigacja", "skróty klawiszowe", "panel redakcyjny",
-)
-
-
-def is_nav_chrome(a_tag, text: str) -> bool:
-    low = text.lower()
-    if any(skip in low for skip in SKIP_NAV_WORDS):
-        return True
-    for parent in a_tag.parents:
-        pname = getattr(parent, "name", "")
-        if pname in ("header", "nav", "footer", "aside"):
-            return True
-        if pname in ("div", "ul", "section"):
-            attrs = " ".join(
-                [str(parent.get("id") or "")]
-                + [str(c) for c in (parent.get("class") or [])]
-            ).lower()
-            if any(k in attrs for k in (
-                "skip", "header", "footer", "stopka", "naglow", "accessibility",
-                "cookie", "wcag", "top-menu", "topbar", "leftmenu", "rightmenu",
-                "sidebar", "menu_gorne", "menu_lewe", "breadcrumbs", "okruszki"
-            )):
-                return True
-    return False
-
-
 def parse_esesja(soup: BeautifulSoup, base_url: str, src: dict, now_label: str) -> list[dict]:
     entries = []
     seen_hrefs = set()
@@ -232,7 +338,7 @@ def parse_esesja(soup: BeautifulSoup, base_url: str, src: dict, now_label: str) 
     for a in soup.find_all("a", href=True):
         href = a["href"].strip()
         text = clean_text(a.get_text(" ", strip=True))
-        if len(text) < 8 or href.startswith(("#", "javascript:", "mailto:", "tel:")):
+        if len(text) < 6 or href.startswith(("#", "javascript:", "mailto:", "tel:")):
             continue
         if is_nav_chrome(a, text):
             continue
@@ -255,54 +361,50 @@ def parse_esesja(soup: BeautifulSoup, base_url: str, src: dict, now_label: str) 
 
 
 def parse_biuletyn_net(soup: BeautifulSoup, base_url: str, src: dict, now_label: str) -> list[dict]:
-    """Parser pod rejestr zmian biuletyn.net (Nowa Ruda, Radków itd.) z odfiltrowaniem menu/stopki."""
+    """Parser pod rejestr zmian biuletyn.net (Nowa Ruda, Radków itd.) korzystający z #skip-tresc."""
     entries = []
     seen_hrefs = set()
+    main_links, scope = find_main_links(soup)
+    print(f"  [DIAG {src['code']}] biuletyn.net kontener={scope} ({len(main_links)} linków)")
 
-    candidates = []
-    for sel in ("main", "#main", "#content", ".content", "#tresc", ".tresc", "#center", ".main-content"):
-        node = soup.select_one(sel)
-        if node and len(node.find_all("a", href=True)) >= 3:
-            candidates.append(node)
-            break
-    if not candidates:
-        candidates = [soup]
-
-    # Przebieg 1: preferuj wiersze tabeli z datą lub linki do konkretnych dokumentów (?bip=2 / id=)
-    # Przebieg 2: pozostałe linki treściowe (nadal bez nagłówka, menu i stopki)
+    # Przebieg 1: wpisy szczegółowe (?bip=2 / id= / wiersz tabeli z datą)
+    # Przebieg 2: pozostałe linki treściowe w kontenerze głównym (np. ?bip=1&cid=...)
     for strict_pass in (True, False):
-        for container in candidates:
-            for a in container.find_all("a", href=True):
-                href = a["href"].strip()
-                text = clean_text(a.get_text(" ", strip=True))
-                if len(text) < 12 or href.startswith(("#", "javascript:", "mailto:", "tel:")):
-                    continue
-                if "alt+" in text.lower().replace(" ", "") or is_nav_chrome(a, text):
-                    continue
-                if not any(k in href.lower() for k in ("bip=", "cid=", "id=", ".pdf", "plik", "dokument")):
+        for a in main_links:
+            href = a["href"].strip()
+            text = clean_text(a.get_text(" ", strip=True))
+            if len(text) < 8 or href.startswith(("#", "javascript:", "mailto:", "tel:")):
+                continue
+            if is_nav_chrome(a, text):
+                continue
+            low_href = href.lower()
+            if not any(k in low_href for k in ("bip=", "cid=", "id=", ".pdf", "plik", "dokument")):
+                continue
+            # Pomijaj linki do samego rejestru zmian (cid=19) lub mapy (cid=10)
+            if "cid=19&" in low_href or low_href.endswith("cid=19") or "cid=10&" in low_href:
+                continue
+
+            if strict_pass:
+                tr = a.find_parent("tr")
+                row_text = tr.get_text(" ", strip=True) if tr else ""
+                has_date = bool(DATE_ONLY_RE.search(row_text) or re.search(r"20\d{2}-\d{2}-\d{2}", row_text))
+                is_article = ("bip=2" in low_href) or ("id=" in low_href)
+                if not (has_date or is_article):
                     continue
 
-                if strict_pass:
-                    tr = a.find_parent("tr")
-                    row_text = tr.get_text(" ", strip=True) if tr else ""
-                    has_date = bool(DATE_ONLY_RE.search(row_text) or re.search(r"20\d{2}-\d{2}-\d{2}", row_text))
-                    is_article = "bip=2" in href.lower() or "id=" in href.lower()
-                    if not (has_date or is_article):
-                        continue
-
-                full_url = urljoin(base_url, href)
-                if full_url == base_url or full_url in seen_hrefs:
-                    continue
-                seen_hrefs.add(full_url)
-                entries.append({
-                    "id": make_id(src["code"], text, full_url),
-                    "s": src["code"],
-                    "d": now_label,
-                    "t": text,
-                    "u": full_url,
-                })
-                if len(entries) >= 12:
-                    return entries
+            full_url = urljoin(base_url, href)
+            if full_url == base_url or full_url in seen_hrefs:
+                continue
+            seen_hrefs.add(full_url)
+            entries.append({
+                "id": make_id(src["code"], text, full_url),
+                "s": src["code"],
+                "d": now_label,
+                "t": text,
+                "u": full_url,
+            })
+            if len(entries) >= 12:
+                return entries
         if entries:
             return entries
     return entries
@@ -335,17 +437,17 @@ def parse_generic_html(soup: BeautifulSoup, base_url: str, src: dict, now_label:
             })
         return entries
 
-    # Heurystyka dla ogólnych BIP-ów i stron gminnych
-    main_area = soup.find("main") or soup.find(id=re.compile(r"content|main|rejestr", re.I)) or soup.body or soup
-    for a in main_area.find_all("a", href=True):
+    main_links, scope = find_main_links(soup)
+    print(f"  [DIAG {src['code']}] generic kontener={scope} ({len(main_links)} linków)")
+    for a in main_links:
         text = clean_text(a.get_text(" ", strip=True))
         href = a["href"].strip()
-        if len(text) < 14 or href.startswith(("#", "javascript:", "mailto:", "tel:")):
+        if len(text) < 10 or href.startswith(("#", "javascript:", "mailto:", "tel:")):
             continue
         if is_nav_chrome(a, text):
             continue
         full_url = urljoin(base_url, href)
-        if full_url in seen_hrefs:
+        if full_url == base_url or full_url in seen_hrefs:
             continue
         seen_hrefs.add(full_url)
         entries.append({
@@ -391,7 +493,7 @@ def fetch_source_entries(src: dict) -> list[dict]:
             if mode == "auto":
                 rss_link = soup.find("link", attrs={"type": re.compile(r"(rss|atom)\+xml", re.I)})
                 if rss_link and rss_link.get("href"):
-                    rss_resp = fetch_url(urljoin(url, rss_link["href"]))
+                    rss_resp = fetch_url(urljoin(url, rss_link["href"]), referer=url)
                     if rss_resp:
                         items = parse_rss_xml(rss_resp.content, src, now_label)
 
@@ -406,11 +508,12 @@ def fetch_source_entries(src: dict) -> list[dict]:
 
             print(f"  [DIAG {src['code']}] Sparsowano: {len(items)} wpisów z {url}")
             if not items:
+                main_links, scope = find_main_links(soup)
                 sample = [
-                    (clean_text(a.get_text(" ", strip=True), 35), a["href"][:60])
-                    for a in all_links[:8]
+                    (clean_text(a.get_text(" ", strip=True), 40), a["href"][:70])
+                    for a in main_links[:10]
                 ]
-                print(f"  [DIAG {src['code']}] Przykładowe linki w HTML: {sample}")
+                print(f"  [DIAG {src['code']}] Przykładowe linki ({scope}): {sample}")
 
         for it in items:
             if it["id"] in seen_ids:
@@ -421,6 +524,7 @@ def fetch_source_entries(src: dict) -> list[dict]:
             collected.append(it)
 
     return collected
+
 
 # ==============================================================================
 # EKSTRAKCJA TERMINÓW Z TREŚCI I ZAŁĄCZNIKÓW (PDF + OCR + DOCX + DOC)
@@ -438,7 +542,6 @@ def extract_text_from_pdf_bytes(data: bytes, max_pages: int = 2) -> tuple[str, b
     if len(text) >= 40:
         return text, False
 
-    # Fallback OCR (Tesseract) dla zeskanowanych zawiadomień
     if pytesseract and Image:
         ocr_chunks = []
         for i in range(pages):
@@ -480,7 +583,6 @@ def extract_text_from_doc_bytes(data: bytes) -> str:
 
 def parse_datetimes_from_text(text: str, default_title: str, src: dict, link: str, used_ocr: bool) -> list[dict]:
     now = datetime.now(TZ)
-    # Normalizacja typowych błędów OCR (np. 14:0O -> 14:00, l4:00 -> 14:00)
     norm = re.sub(r"(?<=\d)[oO](?=\d|\b)", "0", text)
     norm = re.sub(r"\b[lI](?=\d[:\.])", "1", norm)
 
@@ -502,11 +604,9 @@ def parse_datetimes_from_text(text: str, default_title: str, src: dict, link: st
         except ValueError:
             continue
 
-        # Tylko przyszłe posiedzenia (do 90 dni naprzód)
         if dt <= now or dt > now + timedelta(days=90):
             continue
 
-        # Wyciągnij kontekst wokół daty, by rozpoznać nazwę konkretnej komisji (np. w harmonogramie)
         start_ctx = max(0, m.start() - 140)
         end_ctx = min(len(norm), m.end() + 100)
         ctx = norm[start_ctx:end_ctx]
@@ -538,14 +638,12 @@ def parse_datetimes_from_text(text: str, default_title: str, src: dict, link: st
 
 def inspect_entry_for_events(entry: dict, src: dict) -> list[dict]:
     events = []
-    # 1. Sprawdź sam tytuł wpisu
     events.extend(parse_datetimes_from_text(entry["t"], entry["t"], src, entry["u"], False))
 
     if not src.get("extract_pdf_dates", True):
         return events
 
-    # 2. Wejdź na podstronę wpisu i przeskanuj treść + załączniki (PDF/DOCX/DOC)
-    resp = fetch_url(entry["u"], timeout=15)
+    resp = fetch_url(entry["u"], timeout=15, referer=src["url"])
     if not resp:
         return events
 
@@ -560,7 +658,6 @@ def inspect_entry_for_events(entry: dict, src: dict) -> list[dict]:
     page_text = soup.get_text(" ", strip=True)
     events.extend(parse_datetimes_from_text(page_text[:6000], entry["t"], src, entry["u"], False))
 
-    # Szukaj załączników na podstronie (maks. 3 załączniki na wpis, żeby nie spowalniać crona)
     attachments_checked = 0
     for a in soup.find_all("a", href=True):
         if attachments_checked >= 3:
@@ -572,7 +669,8 @@ def inspect_entry_for_events(entry: dict, src: dict) -> list[dict]:
         if not is_doc_link:
             continue
 
-        att_resp = fetch_url(full, timeout=20)
+        time.sleep(0.35)
+        att_resp = fetch_url(full, timeout=20, referer=entry["u"])
         if not att_resp or len(att_resp.content) > MAX_ATTACHMENT_BYTES:
             continue
 
@@ -636,7 +734,6 @@ def dispatch_phone_notifications(new_items: list[dict], upcoming_events: list[di
     now = int(time.time())
     sent_ev_push = state.setdefault("sent_ev_push", {})
 
-    # Wyznacz przypomnienia o posiedzeniach dla telefonów (24h i 1h przed)
     due_reminders = []
     for ev in upcoming_events:
         diff = ev["at"] - now
@@ -648,13 +745,11 @@ def dispatch_phone_notifications(new_items: list[dict], upcoming_events: list[di
                 sent_ev_push[key] = ev["at"]
                 due_reminders.append((label, ev))
 
-    # Sprzątanie starych kluczy
     state["sent_ev_push"] = {k: exp for k, exp in sent_ev_push.items() if exp > now}
 
     if not new_items and not due_reminders:
         return
 
-    # 1. Opcjonalny prosty kanał ntfy.sh (jeśli ustawiono sekret NTFY_TOPIC)
     ntfy_topic = os.environ.get("NTFY_TOPIC", "").strip()
     if ntfy_topic:
         for label, ev in due_reminders:
@@ -686,7 +781,6 @@ def dispatch_phone_notifications(new_items: list[dict], upcoming_events: list[di
             except Exception as exc:
                 print(f"[WARN] ntfy item error: {exc}")
 
-    # 2. Natywny Web Push do aplikacji PWA znajomych (przez Cloudflare Worker KV + pywebpush)
     worker_url = os.environ.get("PUSH_WORKER_URL", "").strip().rstrip("/")
     worker_secret = os.environ.get("PUSH_API_SECRET", "").strip()
     vapid_private = os.environ.get("VAPID_PRIVATE_KEY", "").strip()
@@ -712,14 +806,12 @@ def dispatch_phone_notifications(new_items: list[dict], upcoming_events: list[di
         subscription = sub_rec.get("subscription")
         prefs = sub_rec.get("prefs") or {}
 
-        # Kluczowe: jeśli użytkownik ustawił tryb "watch_only" lub "off", pomijamy telefon!
         if prefs.get("mode", "phone") not in ("phone", "both"):
             continue
 
         allowed_sources = set(prefs.get("sources") or [])
         payloads = []
 
-        # Przypomnienia o sesjach i komisjach
         for label, ev in due_reminders:
             if allowed_sources and ev["s"] not in allowed_sources:
                 continue
@@ -735,7 +827,6 @@ def dispatch_phone_notifications(new_items: list[dict], upcoming_events: list[di
                 "tag": f"ev-{ev['id']}",
             })
 
-        # Nowe wpisy BIP / eSesja
         if prefs.get("alertEntries", True):
             matching_items = [
                 it for it in new_items if not allowed_sources or it["s"] in allowed_sources
@@ -769,7 +860,6 @@ def dispatch_phone_notifications(new_items: list[dict], upcoming_events: list[di
             except WebPushException as ex:
                 status = getattr(getattr(ex, "response", None), "status_code", None)
                 if status in (404, 410) and sub_id:
-                    # Subskrypcja wygasła (np. użytkownik odinstalował PWA) -> usuń z KV
                     try:
                         requests.delete(
                             f"{worker_url}/subscriptions/{sub_id}",
@@ -810,7 +900,6 @@ def main():
                 seen_items.add(entry["id"])
                 new_items.append(entry)
 
-            # Jeśli wpis dotyczy sesji/komisji i nie skanowaliśmy jeszcze jego załączników -> wyciągnij daty
             if is_meeting_related(entry["t"]) and entry["u"] not in inspected_urls:
                 inspected_urls.add(entry["u"])
                 extracted = inspect_entry_for_events(entry, src)
@@ -819,7 +908,6 @@ def main():
                         existing_events[ev["id"]] = ev
                         new_events_count += 1
 
-    # Odfiltruj minione posiedzenia i posortuj chronologicznie
     upcoming_events = sorted(
         [e for e in existing_events.values() if e["at"] > now_ts],
         key=lambda x: x["at"],
@@ -834,7 +922,6 @@ def main():
     state["events"] = upcoming_events[:MAX_PHONE_EVENTS]
     state["ts"] = feed_ts
 
-    # Wyślij powiadomienia push na telefony znajomych (tylko tryb phone/both)
     dispatch_phone_notifications(new_items, upcoming_events, state)
 
     with open(STATE_FILE, "w", encoding="utf-8") as f:
@@ -842,7 +929,6 @@ def main():
 
     os.makedirs("docs", exist_ok=True)
 
-    # 1. Ultralekki feed.json dla Garmin Forerunner 165 (< 3 KB)
     garmin_payload = {
         "ts": feed_ts,
         "items": [
@@ -865,7 +951,6 @@ def main():
     with open(GARMIN_FEED_FILE, "w", encoding="utf-8") as f:
         json.dump(garmin_payload, f, ensure_ascii=False, separators=(",", ":"))
 
-    # 2. Pełny feed-full.json dla aplikacji na telefon (PWA)
     phone_payload = {
         "ts": feed_ts,
         "updated_label": datetime.now(TZ).strftime("%d.%m.%Y %H:%M"),
@@ -879,7 +964,6 @@ def main():
     with open(PHONE_FEED_FILE, "w", encoding="utf-8") as f:
         json.dump(phone_payload, f, ensure_ascii=False, indent=2)
 
-    # 3. Kalendarz .ics
     write_ics(upcoming_events[:MAX_PHONE_EVENTS])
 
     print(f"Gotowe: +{len(new_items)} wpisów, +{new_events_count} terminów, łącznie {len(upcoming_events)} nadchodzących posiedzeń.")
