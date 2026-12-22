@@ -1,6 +1,6 @@
 {
-  "ts": 1797940663,
-  "updated_label": "22.12.2026 12:59",
+  "ts": 1797960162,
+  "updated_label": "22.12.2026 18:24",
   "sources": [
     {
       "code": "ES-MNR",
@@ -40,6 +40,118 @@
     }
   ],
   "items": [
+    {
+      "id": "e072db20b126a2",
+      "s": "BIP-RAD",
+      "d": "22.12 18:24",
+      "t": "Sesja 30.12.2026r.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=1328&bsc=N"
+    },
+    {
+      "id": "edf2b6dd3d4e84",
+      "s": "BIP-RAD",
+      "d": "22.12 18:24",
+      "t": "Zawiadomienie o XLI sesji Rady Miejskiej w Radkowie w dn. 30.12.2026r.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1129&id=5840"
+    },
+    {
+      "id": "a8a2611cfa2c34",
+      "s": "BIP-RAD",
+      "d": "22.12 18:24",
+      "t": "Posiedzenie komisji w dn. 28.12.2026r.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1149&id=5839"
+    },
+    {
+      "id": "3005659d8ee267",
+      "s": "BIP-RAD",
+      "d": "22.12 18:24",
+      "t": "Posiedzenie komisji w dn. 28.12.2026r.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1147&id=5838"
+    },
+    {
+      "id": "e9cec5c4268b41",
+      "s": "BIP-RAD",
+      "d": "22.12 18:24",
+      "t": "Posiedzenie komisji w dn. 28.12.2026r.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1145&id=5837"
+    },
+    {
+      "id": "69f38eaadf19f7",
+      "s": "BIP-RAD",
+      "d": "22.12 18:24",
+      "t": "Posiedzenie komisji w dn. 28.12.2026r.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1143&id=5836"
+    },
+    {
+      "id": "e631dec8fd1f59",
+      "s": "BIP-RAD",
+      "d": "22.12 18:24",
+      "t": "Posiedzenie komisji w dn. 28.12.2026r.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1141&id=5835"
+    },
+    {
+      "id": "805e1ca6999657",
+      "s": "BIP-RAD",
+      "d": "22.12 18:24",
+      "t": "Posiedzenie komisji w dn. 28.12.2026r.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1139&id=5834"
+    },
+    {
+      "id": "abab0a66013835",
+      "s": "BIP-PKL",
+      "d": "22.12 18:24",
+      "t": "Sprawozdania pokontrolne- 2026 rok",
+      "u": "https://bip.powiat.klodzko.pl/11738/sprawozdania-pokontrolne-2026-rok.html"
+    },
+    {
+      "id": "bfe2e7859b9d98",
+      "s": "BIP-PKL",
+      "d": "22.12 18:24",
+      "t": "Uchwały z XVII sesji Rady Powiatu Kłodzkiego w dniu 22 grudnia 2026 roku",
+      "u": "https://bip.powiat.klodzko.pl/13700/uchwaly-z-xvii-sesji-rady-powiatu-klodzkiego-w-dniu-22-grudnia-2026-roku.html"
+    },
+    {
+      "id": "2b370d6c82c157",
+      "s": "BIP-PKL",
+      "d": "22.12 18:24",
+      "t": "ZPAiB.6743.19.60.2026.AB5",
+      "u": "https://bip.powiat.klodzko.pl/13671/zpaib674319602026ab5.html"
+    },
+    {
+      "id": "e1e77daf32755a",
+      "s": "BIP-PKL",
+      "d": "22.12 18:24",
+      "t": "ZPAIB.6743.21.50.2026.AB5",
+      "u": "https://bip.powiat.klodzko.pl/13675/zpaib674321502026ab5.html"
+    },
+    {
+      "id": "c880681abfbd1f",
+      "s": "BIP-PKL",
+      "d": "22.12 18:24",
+      "t": "ZPAiB.6743.19.63.2026.AB5",
+      "u": "https://bip.powiat.klodzko.pl/13684/zpaib674319632026ab5.html"
+    },
+    {
+      "id": "289630af27d7e9",
+      "s": "BIP-PKL",
+      "d": "22.12 18:24",
+      "t": "Opinie Regionalnej Izby Obrachunkowej",
+      "u": "https://bip.powiat.klodzko.pl/1075/opinie-regionalnej-izby-obrachunkowej.html"
+    },
+    {
+      "id": "6f4d326c4fee1c",
+      "s": "BIP-PKL",
+      "d": "22.12 18:24",
+      "t": "Wykaz głosowań sesji - XVII sesja Rady Powiatu Kłodzkiego w dniu 22 grudnia 2026 roku",
+      "u": "https://bip.powiat.klodzko.pl/13699/wykaz-glosowan-sesji-xvii-sesja-rady-powiatu-klodzkiego-w-dniu-22-grudnia-2026-roku.html"
+    },
+    {
+      "id": "a55afa44e97983",
+      "s": "BIP-PKL",
+      "d": "22.12 18:24",
+      "t": "Uchwały Rady Powiatu Kłodzkiego",
+      "u": "https://bip.powiat.klodzko.pl/951/uchwaly-rady-powiatu-klodzkiego.html"
+    },
     {
       "id": "174dee97f290f4",
       "s": "BIP-RAD",
