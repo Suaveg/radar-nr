@@ -895,3 +895,74 @@ main {
     font-size: 11.5px;
   }
 }
+/* Powiększenie interfejsu na telefonach i ekranach dotykowych */
+@media (max-width: 768px), (pointer: coarse) {
+  html {
+    font-size: 18px;
+  }
+
+  body {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+  }
+
+  .brand-text h1 {
+    font-size: 1.25rem;
+  }
+
+  .brand-sub {
+    font-size: 0.82rem;
+  }
+
+  .circle-btn {
+    width: 46px;
+    height: 46px;
+  }
+
+  .search-wrap input {
+    min-height: 50px;
+    font-size: 1rem;
+  }
+
+  .chips.jst-scroll .chip {
+    min-height: 48px;
+    padding: 0 16px;
+    font-size: 0.95rem;
+  }
+
+  .badge {
+    font-size: 0.78rem;
+    padding: 4px 10px;
+  }
+
+  .entry-link {
+    font-size: 1.08rem;
+    line-height: 1.45;
+  }
+
+  .inst-fullname,
+  .date-text {
+    font-size: 0.84rem;
+  }
+
+  .mini-btn {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 0.88rem;
+  }
+
+  .nav-inner button {
+    min-height: 64px;
+    font-size: 0.78rem;
+  }
+
+  .nav-inner button svg {
+    width: 24px;
+    height: 24px;
+  }
+}
