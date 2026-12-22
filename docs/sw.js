@@ -1,4 +1,4 @@
-const CACHE_NAME = "radar-nr-v5";
+const CACHE_NAME = "radar-nr-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -45,7 +45,7 @@ self.addEventListener("fetch", (event) => {
 
   if (isJson || isCoreFile) {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: "no-cache" })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -89,7 +89,9 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || "./index.html";
+  const rawUrl = (event.notification.data && event.notification.data.url) || "./index.html";
+  const targetUrl = new URL(rawUrl, self.location.origin).href;
+
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
       for (const client of windowClients) {
