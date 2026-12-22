@@ -1,4 +1,4 @@
-const CACHE_NAME = "radar-nr-v10";
+const CACHE_NAME = "radar-nr-v11";
 const ASSETS = [
   "./",
   "./index.html",
