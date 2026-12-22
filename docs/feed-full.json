@@ -1,6 +1,6 @@
 {
-  "ts": 1797933700,
-  "updated_label": "22.12.2026 11:02",
+  "ts": 1797934856,
+  "updated_label": "22.12.2026 11:21",
   "sources": [
     {
       "code": "ES-MNR",
@@ -40,6 +40,13 @@
     }
   ],
   "items": [
+    {
+      "id": "f04aede1d63c4e",
+      "s": "BIP-PKL",
+      "d": "22.12 11:21",
+      "t": "ZPAiB.6743.19.61.2026.AB5",
+      "u": "https://bip.powiat.klodzko.pl/13677/zpaib674319612026ab5.html"
+    },
     {
       "id": "18d6c3f242e46c",
       "s": "BIP-MNR",
