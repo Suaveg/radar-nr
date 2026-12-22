@@ -20,6 +20,11 @@ except ImportError:
     cffi_requests = None
 
 try:
+    from seleniumbase import SB
+except ImportError:
+    SB = None
+
+try:
     import pymupdf as fitz
 except ImportError:
     try:
@@ -67,9 +72,9 @@ GARMIN_FEED_FILE = "docs/feed.json"
 PHONE_FEED_FILE = "docs/feed-full.json"
 ICS_FILE = "docs/kalendarz.ics"
 
-MAX_GARMIN_ITEMS = 14
+MAX_GARMIN_ITEMS = 16
 MAX_GARMIN_EVENTS = 10
-MAX_PHONE_ITEMS = 80
+MAX_PHONE_ITEMS = 120
 MAX_PHONE_EVENTS = 40
 MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024  # 10 MB
 
@@ -92,6 +97,7 @@ MONTHS_PL = {
     "grudnia": 12, "grudzien": 12, "grudzień": 12,
 }
 
+# Format urzędowy z pism i PDF: "w dniu 28 grudnia 2026 r. o godz. 14:00"
 DATE_TIME_RE = re.compile(
     r"(?:dniu|dnia|terminie|dn\.?)?\s*"
     r"(?P<day>\d{1,2})[\.\-\/\s]+"
@@ -103,6 +109,14 @@ DATE_TIME_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 
+# Format tabelaryczny z eSesji: "29.12.2026 10:00", "29.12.2026, 10:00" lub "2026-12-29 10:00"
+TABLE_DATETIME_DMY_RE = re.compile(
+    r"(?P<day>\d{1,2})[\.\-](?P<month>\d{1,2})[\.\-](?P<year>20\d{2})\s*[,r\.]*\s+(?P<hour>\d{1,2}):(?P<minute>\d{2})"
+)
+TABLE_DATETIME_ISO_RE = re.compile(
+    r"(?P<year>20\d{2})-(?P<month>\d{2})-(?P<day>\d{2})[T\s]+(?P<hour>\d{2}):(?P<minute>\d{2})"
+)
+
 DATE_ONLY_RE = re.compile(
     r"(?P<day>\d{1,2})[\.\-](?P<month>\d{1,2})[\.\-](?P<year>20\d{2})"
 )
@@ -111,6 +125,21 @@ COMMITTEE_NAME_RE = re.compile(
     r"(Komisj[aieę]\s+(?:(?!\bporządek\b|\b(?:zawiadomieni|posiedzeni|odbędzie|zwołuje|w\s+dniu|z\s+dnia|na\s+dzień|dnia\s+\d))[A-ZĄĆĘŁŃÓŚŹŻa-ząćęłńóśźż0-9,\-\s]){3,85})",
     re.IGNORECASE,
 )
+
+ESESJA_SECTIONS = [
+    ("Sesje", ("posiedzeni", "sesje", "sesji", "kalendarz", "harmonogram")),
+    ("Komisje", ("komisj",)),
+    ("Interpelacje", ("interpelacj", "zapytani")),
+    ("Uchwały", ("uchwal", "uchwał", "rejestr_uchwal", "rejestr-uchwal")),
+    ("Głosowania", ("glosowani", "głosowani", "wyniki")),
+    ("Transmisje", ("transmisj", "nagran", "wideo")),
+]
+
+GENERIC_LINK_LABELS = {
+    "szczegóły", "szczegoly", "zobacz", "więcej", "wiecej", "otwórz", "otworz",
+    "pobierz", "pdf", "dokument", "treść", "tresc", "podgląd", "podglad",
+    "wyniki", "transmisja", "oglądaj", "ogladaj", "pokaż", "pokaz",
+}
 
 SKIP_NAV_WORDS = (
     "rejestr zmian", "mapa serwisu", "mapa biuletynu", "instrukcja obsługi",
@@ -124,7 +153,7 @@ SKIP_NAV_WORDS = (
     "zobacz wszystkie", "podmiot udostępniający", "statystyki", "dane teleadresowe",
     "godziny pracy", "menu główne", "nawigacja", "skróty klawiszowe",
     "panel redakcyjny", "drukuj", "wersja do druku", "następna", "poprzednia",
-    "pierwsza", "ostatnia", "dostępny urząd", "bip.gov.pl",
+    "pierwsza", "ostatnia", "dostępny urząd", "bip.gov.pl", "regulamin",
 )
 
 
@@ -164,7 +193,7 @@ def committee_allowed(title: str, cal_cfg: dict) -> tuple[bool, str]:
         if "*" in allowed:
             return True, "K"
         return any(c.lower() in low for c in allowed), "K"
-    if "sesj" in low or "obrad" in low:
+    if "sesj" in low or "obrad" in low or "posiedzeni" in low:
         return bool(cal_cfg.get("sessions", True)), "S"
     return False, "S"
 
@@ -178,7 +207,6 @@ def fetch_url(url: str, timeout: int = 18, referer: str | None = None):
     last_err = None
     last_resp = None
 
-    # 1. Próba standardowa (requests.Session z pełnymi nagłówkami Chrome)
     try:
         resp = SESSION.get(url, headers=extra_headers, timeout=timeout)
         if resp.status_code < 400:
@@ -188,7 +216,6 @@ def fetch_url(url: str, timeout: int = 18, referer: str | None = None):
     except Exception as exc:
         last_err = str(exc)
 
-    # 2. Fallback: curl_cffi (impersonacja odcisku TLS/HTTP2 przeglądarki Chrome)
     if cffi_requests is not None:
         try:
             cffi_headers = {
@@ -235,7 +262,6 @@ def is_nav_chrome(a_tag, text: str) -> bool:
             pid = str(parent.get("id") or "").lower()
             pcls = " ".join(str(c) for c in (parent.get("class") or [])).lower()
             attrs = f"{pid} {pcls}"
-            # Nigdy nie odrzucaj właściwych kontenerów treści (np. #skip-tresc, #printArea)
             if any(safe in attrs for safe in ("tresc", "printarea", "main-content", "bip-content")):
                 continue
             if any(k in attrs for k in (
@@ -249,11 +275,6 @@ def is_nav_chrome(a_tag, text: str) -> bool:
 
 
 def find_main_links(soup: BeautifulSoup) -> tuple[list, str]:
-    """
-    Odnajduje linki <a> z głównej części strony (z pominięciem lewego menu, nagłówka i stopki).
-    Automatycznie wykorzystuje WCAG skip-linki (np. #skip-tresc na biuletyn.net, #printArea na BIP Powiatu).
-    """
-    # 1. Sprawdź WCAG skip-linki ("Przejdź do treści...")
     for a in soup.find_all("a", href=True)[:15]:
         href = a["href"].strip()
         txt = a.get_text(" ", strip=True).lower()
@@ -264,18 +285,15 @@ def find_main_links(soup: BeautifulSoup) -> tuple[list, str]:
                 inside = target.find_all("a", href=True)
                 if len(inside) >= 3:
                     return inside, f"#{target_id} (wrapper)"
-                # Jeśli #skip-tresc to pusty znacznik <a id="skip-tresc"></a> przed treścią:
                 parent = target.parent
                 if parent and parent.name not in ("body", "html"):
                     parent_links = parent.find_all("a", href=True)
                     if 3 <= len(parent_links) <= 450:
                         return parent_links, f"parent(#{target_id})<{parent.name}>"
-                # Ostatecznie linki występujące w DOM PO znaczniku #skip-tresc (przed stopką)
                 after = target.find_all_next("a", href=True)
                 if after:
                     return after, f"after(#{target_id})"
 
-    # 2. Znane selektory głównej treści polskich BIP-ów (wymagamy >= 3 linków)
     for sel in (
         "#printArea", "#skip-tresc", "main", "[role='main']",
         "#tresc", ".tresc", "#bipContent", ".bip-content",
@@ -287,7 +305,6 @@ def find_main_links(soup: BeautifulSoup) -> tuple[list, str]:
             if len(links) >= 3:
                 return links, sel
 
-    # 3. Fallback: cała strona
     return soup.find_all("a", href=True), "full-soup"
 
 
@@ -327,37 +344,327 @@ def parse_rss_xml(content: bytes, src: dict, now_label: str) -> list[dict]:
     return entries
 
 
-def parse_esesja(soup: BeautifulSoup, base_url: str, src: dict, now_label: str) -> list[dict]:
+# ==============================================================================
+# PARSER ESESJA (POSIEDZENIA, KOMISJE, INTERPELACJE, UCHWAŁY, GŁOSOWANIA, TRANSMISJE)
+# ==============================================================================
+def discover_esesja_sections(soup: BeautifulSoup, base_url: str) -> list[tuple[str, str]]:
+    """Automatycznie znajduje linki zakładek eSesji na stronie głównej portalu."""
+    base_host = urlparse(base_url).netloc.lower()
+    base_norm = base_url.rstrip("/")
+    found: dict[str, str] = {}
+
+    for a in soup.find_all("a", href=True):
+        href = a["href"].strip()
+        if not href or href.startswith(("#", "javascript:", "mailto:", "tel:")):
+            continue
+        full = urljoin(base_url, href)
+        parsed = urlparse(full)
+        if parsed.netloc.lower() != base_host or full.rstrip("/") == base_norm:
+            continue
+
+        txt = clean_text(a.get_text(" ", strip=True)).lower()
+        path_q = (parsed.path + "?" + parsed.query).lower()
+        hay = f"{txt} {path_q}"
+
+        for label, patterns in ESESJA_SECTIONS:
+            if label in found:
+                continue
+            if any(p in hay for p in patterns):
+                # Preferuj strony list/zakładek (nie pojedyncze PDF-y)
+                if not path_q.endswith(".pdf"):
+                    found[label] = full
+                    break
+
+    return [(lbl, found[lbl]) for lbl, _ in ESESJA_SECTIONS if lbl in found]
+
+
+def format_esesja_title(raw_title: str, category_label: str) -> str:
+    cleaned = clean_text(raw_title, 150)
+    if not category_label or category_label == "eSesja":
+        return cleaned
+    low = cleaned.lower()
+    prefix_hints = {
+        "Interpelacje": ("interpelacj", "zapytani"),
+        "Uchwały": ("uchwał", "uchwal"),
+        "Głosowania": ("głosow", "glosow"),
+        "Transmisje": ("transmisj", "nagrani"),
+        "Komisje": ("komisj",),
+        "Sesje": ("sesj", "posiedzeni"),
+    }
+    if any(h in low for h in prefix_hints.get(category_label, ())):
+        return cleaned
+    return f"[{category_label}] {cleaned}"
+
+
+def parse_esesja_page(
+    soup: BeautifulSoup,
+    base_url: str,
+    src: dict,
+    now_label: str,
+    category_label: str = "eSesja",
+    limit: int = 6,
+) -> list[dict]:
+    """Wyciąga wpisy z tabel i list eSesji (obsługuje także wiersze z przyciskiem 'Szczegóły')."""
     entries = []
-    seen_hrefs = set()
+    seen_urls = set()
+    base_norm = base_url.rstrip("/")
+
+    # 1. Wiersze tabel (najczęstszy układ w eSesji: Interpelacje, Rejestr uchwał, Głosowania, Posiedzenia)
+    for tr in soup.find_all("tr"):
+        links = tr.find_all("a", href=True)
+        if not links:
+            continue
+        cells = [clean_text(td.get_text(" ", strip=True)) for td in tr.find_all("td")]
+        cells = [c for c in cells if c and c.lower() not in GENERIC_LINK_LABELS]
+
+        best_link = None
+        best_text = ""
+        for a in links:
+            href = a["href"].strip()
+            if not href or href.startswith(("#", "javascript:", "mailto:", "tel:")):
+                continue
+            txt = clean_text(a.get_text(" ", strip=True))
+            if is_nav_chrome(a, txt) and txt.lower() not in GENERIC_LINK_LABELS:
+                continue
+            full_url = urljoin(base_url, href)
+            if full_url.rstrip("/") == base_norm:
+                continue
+            # Preferuj link z opisowym tekstem, w przeciwnym razie pierwszy poprawny link z wiersza
+            if len(txt) >= 12 and txt.lower() not in GENERIC_LINK_LABELS:
+                best_link = full_url
+                best_text = txt
+                break
+            if best_link is None:
+                best_link = full_url
+                best_text = txt
+
+        if not best_link or best_link in seen_urls:
+            continue
+
+        # Jeśli tekst samego linku jest krótki (np. "Szczegóły", nr uchwały), użyj treści całego wiersza tabeli
+        if len(best_text) < 16 or best_text.lower() in GENERIC_LINK_LABELS:
+            row_summary = " • ".join(cells[:4])
+            title_raw = row_summary if len(row_summary) >= 10 else best_text
+        else:
+            title_raw = best_text
+
+        if len(title_raw) < 8:
+            continue
+
+        seen_urls.add(best_link)
+        final_title = format_esesja_title(title_raw, category_label)
+        entries.append({
+            "id": make_id(src["code"], final_title, best_link),
+            "s": src["code"],
+            "d": now_label,
+            "t": final_title,
+            "u": best_link,
+        })
+        if len(entries) >= limit:
+            return entries
+
+    # 2. Fallback: linki kart/list poza tabelami (np. kafelki transmisji, lista posiedzeń)
     segments = (
         "/posiedzeni", "/transmisj", "/glosowani", "/uchwal",
         "/interpelacj", "/dokument", "/komisj", "/sesj", "/porzad",
-        "/harmonogram", "idposiedzenia", "posiedzenie"
+        "/harmonogram", "idposiedzenia", "posiedzenie", "uchwala", "interpelacja"
     )
-    for a in soup.find_all("a", href=True):
+    main_links, _ = find_main_links(soup)
+    for a in main_links:
         href = a["href"].strip()
         text = clean_text(a.get_text(" ", strip=True))
-        if len(text) < 6 or href.startswith(("#", "javascript:", "mailto:", "tel:")):
+        if len(text) < 8 or href.startswith(("#", "javascript:", "mailto:", "tel:")):
             continue
         if is_nav_chrome(a, text):
             continue
         low_href = href.lower()
-        if any(seg in low_href for seg in segments):
+        if category_label != "eSesja" or any(seg in low_href for seg in segments):
             full_url = urljoin(base_url, href)
-            if full_url in seen_hrefs or full_url.rstrip("/") == base_url.rstrip("/"):
+            if full_url in seen_urls or full_url.rstrip("/") == base_norm:
                 continue
-            seen_hrefs.add(full_url)
+            seen_urls.add(full_url)
+            final_title = format_esesja_title(text, category_label)
             entries.append({
-                "id": make_id(src["code"], text, full_url),
+                "id": make_id(src["code"], final_title, full_url),
                 "s": src["code"],
                 "d": now_label,
-                "t": text,
+                "t": final_title,
                 "u": full_url,
             })
-            if len(entries) >= 12:
+            if len(entries) >= limit:
                 break
+
     return entries
+
+
+def extract_table_events_from_soup(soup: BeautifulSoup, base_url: str, src: dict) -> list[dict]:
+    """Wyłapuje terminy sesji i komisji z tabel eSesji (np. '29.12.2026 10:00' bez słowa 'godz.')."""
+    now = datetime.now(TZ)
+    cal_cfg = src.get("calendar") or {"sessions": True, "committees": ["*"]}
+    events = []
+    seen_ts = set()
+
+    for tr in soup.find_all("tr"):
+        row_text = clean_text(tr.get_text(" ", strip=True))
+        if len(row_text) < 12 or not is_meeting_related(row_text):
+            continue
+
+        # 1) Najpierw klasyczny parser ze słowem "godz."
+        row_link = base_url
+        a = tr.find("a", href=True)
+        if a and not a["href"].startswith(("#", "javascript:")):
+            row_link = urljoin(base_url, a["href"])
+
+        std = parse_datetimes_from_text(row_text, row_text, src, row_link, False)
+        for ev in std:
+            if ev["at"] not in seen_ts:
+                seen_ts.add(ev["at"])
+                events.append(ev)
+
+        # 2) Format tabelaryczny bez słowa "godz." (DD.MM.RRRR HH:MM lub RRRR-MM-DD HH:MM)
+        for pattern in (TABLE_DATETIME_DMY_RE, TABLE_DATETIME_ISO_RE):
+            for m in pattern.finditer(row_text):
+                try:
+                    dt = datetime(
+                        int(m.group("year")),
+                        int(m.group("month")),
+                        int(m.group("day")),
+                        int(m.group("hour")),
+                        int(m.group("minute")),
+                        tzinfo=TZ,
+                    )
+                except ValueError:
+                    continue
+                if dt <= now or dt > now + timedelta(days=90):
+                    continue
+                ts = int(dt.timestamp())
+                if ts in seen_ts:
+                    continue
+
+                cm = COMMITTEE_NAME_RE.search(row_text)
+                ev_title = clean_text(cm.group(1).rstrip(" ,.-:;"), 90) if cm else clean_text(row_text, 90)
+                allowed, kind = committee_allowed(ev_title + " " + row_text, cal_cfg)
+                if not allowed:
+                    continue
+
+                seen_ts.add(ts)
+                events.append({
+                    "id": make_id(src["code"], kind, str(ts), ev_title[:30]),
+                    "s": src["code"],
+                    "k": kind,
+                    "at": ts,
+                    "d": dt.strftime("%d.%m %H:%M"),
+                    "t": ev_title,
+                    "u": row_link,
+                    "ocr": False,
+                })
+    return events
+
+
+def is_cloudflare_block(title: str, html: str) -> bool:
+    tl = (title or "").lower()
+    if any(k in tl for k in ("just a moment", "attention required", "access denied", "chwileczk")):
+        return True
+    if "cf-browser-verification" in html.lower() or "challenge-platform" in html.lower():
+        return len(html) < 40000
+    return False
+
+
+def fetch_esesja_via_browser(src: dict, now_label: str) -> tuple[list[dict], list[dict]]:
+    """
+    Otwiera portal eSesja w prawdziwej przeglądarce Chrome (SeleniumBase UC + Xvfb),
+    przechodzi weryfikację Cloudflare (jeśli to możliwe z danego IP) i skanuje wszystkie zakładki:
+    Sesje, Komisje, Interpelacje, Rejestr uchwał, Głosowania i Transmisje.
+    """
+    if SB is None:
+        print(f"  [DIAG {src['code']}] Brak pakietu seleniumbase — pomijam tryb przeglądarki.")
+        return [], []
+
+    url = src["url"]
+    collected_items: list[dict] = []
+    collected_events: list[dict] = []
+    seen_ids: set[str] = set()
+    seen_ev_ids: set[str] = set()
+
+    use_xvfb = (os.name != "nt") and not os.environ.get("DISPLAY")
+    print(f"  [DIAG {src['code']}] Uruchamiam Chrome (SeleniumBase UC, xvfb={use_xvfb}) dla {url}...")
+
+    try:
+        with SB(uc=True, xvfb=use_xvfb, locale="pl") as sb:
+            sb.uc_open_with_reconnect(url, reconnect_time=6)
+
+            for attempt in range(3):
+                title = sb.get_title() or ""
+                html = sb.get_page_source() or ""
+                if not is_cloudflare_block(title, html):
+                    break
+                print(f"  [DIAG {src['code']}] Próba {attempt + 1}/3 przejścia Cloudflare (Title='{title}')...")
+                try:
+                    sb.uc_gui_click_captcha()
+                except Exception:
+                    pass
+                sb.sleep(5)
+
+            title = sb.get_title() or ""
+            html = sb.get_page_source() or ""
+            print(f"  [DIAG {src['code']}] Browser Title='{clean_text(title, 60)}' | HTML={len(html)} B")
+
+            if is_cloudflare_block(title, html):
+                print(
+                    f"  [WARN {src['code']}] Cloudflare nadal blokuje połączenie z IP tego serwera "
+                    f"(Title='{title}'). Jeśli to GitHub Actions (USA), potrzebny będzie Plan B z polskim IP."
+                )
+                return [], []
+
+            home_soup = BeautifulSoup(html, "html.parser")
+            home_url = sb.get_current_url() or url
+
+            # 1. Wpisy i terminy ze strony głównej eSesji
+            for it in parse_esesja_page(home_soup, home_url, src, now_label, "eSesja", limit=6):
+                if it["id"] not in seen_ids:
+                    seen_ids.add(it["id"])
+                    collected_items.append(it)
+            for ev in extract_table_events_from_soup(home_soup, home_url, src):
+                if ev["id"] not in seen_ev_ids:
+                    seen_ev_ids.add(ev["id"])
+                    collected_events.append(ev)
+
+            # 2. Automatyczne odkrycie zakładek: Sesje, Komisje, Interpelacje, Uchwały, Głosowania, Transmisje
+            sections = discover_esesja_sections(home_soup, home_url)
+            print(f"  [DIAG {src['code']}] Odkryte zakładki eSesji: {[lbl for lbl, _ in sections]}")
+
+            for cat_label, sec_url in sections:
+                try:
+                    sb.open(sec_url)
+                    sb.sleep(2.0)
+                    sec_html = sb.get_page_source() or ""
+                    sec_title = sb.get_title() or ""
+                    if is_cloudflare_block(sec_title, sec_html):
+                        print(f"  [WARN {src['code']}] Cloudflare zablokował zakładkę {cat_label}")
+                        continue
+                    sec_soup = BeautifulSoup(sec_html, "html.parser")
+                    sec_cur_url = sb.get_current_url() or sec_url
+
+                    sec_items = parse_esesja_page(sec_soup, sec_cur_url, src, now_label, cat_label, limit=5)
+                    print(f"  [DIAG {src['code']}] Zakładka '{cat_label}': {len(sec_items)} wpisów")
+                    for it in sec_items:
+                        if it["id"] not in seen_ids:
+                            seen_ids.add(it["id"])
+                            collected_items.append(it)
+
+                    if cat_label in ("Sesje", "Komisje"):
+                        sec_events = extract_table_events_from_soup(sec_soup, sec_cur_url, src)
+                        for ev in sec_events:
+                            if ev["id"] not in seen_ev_ids:
+                                seen_ev_ids.add(ev["id"])
+                                collected_events.append(ev)
+                except Exception as exc:
+                    print(f"  [WARN {src['code']}] Błąd zakładki '{cat_label}' ({sec_url}): {exc}")
+
+    except Exception as exc:
+        print(f"  [WARN {src['code']}] Błąd SeleniumBase UC: {exc}")
+
+    return collected_items, collected_events
 
 
 def parse_biuletyn_net(soup: BeautifulSoup, base_url: str, src: dict, now_label: str) -> list[dict]:
@@ -367,8 +674,6 @@ def parse_biuletyn_net(soup: BeautifulSoup, base_url: str, src: dict, now_label:
     main_links, scope = find_main_links(soup)
     print(f"  [DIAG {src['code']}] biuletyn.net kontener={scope} ({len(main_links)} linków)")
 
-    # Przebieg 1: wpisy szczegółowe (?bip=2 / id= / wiersz tabeli z datą)
-    # Przebieg 2: pozostałe linki treściowe w kontenerze głównym (np. ?bip=1&cid=...)
     for strict_pass in (True, False):
         for a in main_links:
             href = a["href"].strip()
@@ -380,7 +685,6 @@ def parse_biuletyn_net(soup: BeautifulSoup, base_url: str, src: dict, now_label:
             low_href = href.lower()
             if not any(k in low_href for k in ("bip=", "cid=", "id=", ".pdf", "plik", "dokument")):
                 continue
-            # Pomijaj linki do samego rejestru zmian (cid=19) lub mapy (cid=10)
             if "cid=19&" in low_href or low_href.endswith("cid=19") or "cid=10&" in low_href:
                 continue
 
@@ -462,17 +766,29 @@ def parse_generic_html(soup: BeautifulSoup, base_url: str, src: dict, now_label:
     return entries
 
 
-def fetch_source_entries(src: dict) -> list[dict]:
+def fetch_source_entries(src: dict) -> tuple[list[dict], list[dict]]:
+    """Zwraca (lista_wpisów, lista_zdarzeń_wykrytych_bezpośrednio)."""
     now_label = datetime.now(TZ).strftime("%d.%m %H:%M")
     urls_to_check = [src["url"]] + src.get("extra_urls", [])
     collected = []
+    direct_events = []
     seen_ids = set()
     mode = (src.get("mode") or "auto").lower()
+    is_esesja_src = mode == "esesja" or "esesja.pl" in urlparse(src["url"]).netloc.lower()
 
     for url in urls_to_check:
         resp = fetch_url(url)
         if not resp:
-            print(f"  [DIAG {src['code']}] Brak odpowiedzi dla: {url}")
+            if is_esesja_src and url == src["url"]:
+                # Fallback przez prawdziwą przeglądarkę (omija Cloudflare JS challenge i skanuje 6 zakładek)
+                b_items, b_events = fetch_esesja_via_browser(src, now_label)
+                for it in b_items:
+                    if it["id"] not in seen_ids and matches_filters(it["t"], src.get("keywords", []), src.get("ignore", [])):
+                        seen_ids.add(it["id"])
+                        collected.append(it)
+                direct_events.extend(b_events)
+            else:
+                print(f"  [DIAG {src['code']}] Brak odpowiedzi dla: {url}")
             continue
 
         ctype = (resp.headers.get("Content-Type") or "").lower()
@@ -500,20 +816,25 @@ def fetch_source_entries(src: dict) -> list[dict]:
             if not items:
                 host = urlparse(resp.url).netloc.lower()
                 if mode == "esesja" or "esesja.pl" in host:
-                    items = parse_esesja(soup, resp.url, src, now_label)
+                    items = parse_esesja_page(soup, resp.url, src, now_label, "eSesja", limit=8)
+                    direct_events.extend(extract_table_events_from_soup(soup, resp.url, src))
+                    # Jeśli HTTP przeszło bez Cloudflare (np. lokalnie z polskiego IP), przeskanuj też 6 zakładek!
+                    for cat_label, sec_url in discover_esesja_sections(soup, resp.url):
+                        sec_resp = fetch_url(sec_url, referer=resp.url)
+                        if not sec_resp:
+                            continue
+                        sec_soup = BeautifulSoup(sec_resp.text, "html.parser")
+                        sec_items = parse_esesja_page(sec_soup, sec_resp.url, src, now_label, cat_label, limit=5)
+                        print(f"  [DIAG {src['code']}] Zakładka '{cat_label}': {len(sec_items)} wpisów")
+                        items.extend(sec_items)
+                        if cat_label in ("Sesje", "Komisje"):
+                            direct_events.extend(extract_table_events_from_soup(sec_soup, sec_resp.url, src))
                 elif mode == "biuletyn_net" or "biuletyn.net" in host:
                     items = parse_biuletyn_net(soup, resp.url, src, now_label)
                 if not items:
                     items = parse_generic_html(soup, resp.url, src, now_label)
 
             print(f"  [DIAG {src['code']}] Sparsowano: {len(items)} wpisów z {url}")
-            if not items:
-                main_links, scope = find_main_links(soup)
-                sample = [
-                    (clean_text(a.get_text(" ", strip=True), 40), a["href"][:70])
-                    for a in main_links[:10]
-                ]
-                print(f"  [DIAG {src['code']}] Przykładowe linki ({scope}): {sample}")
 
         for it in items:
             if it["id"] in seen_ids:
@@ -523,7 +844,7 @@ def fetch_source_entries(src: dict) -> list[dict]:
             seen_ids.add(it["id"])
             collected.append(it)
 
-    return collected
+    return collected, direct_events
 
 
 # ==============================================================================
@@ -641,6 +962,10 @@ def inspect_entry_for_events(entry: dict, src: dict) -> list[dict]:
     events.extend(parse_datetimes_from_text(entry["t"], entry["t"], src, entry["u"], False))
 
     if not src.get("extract_pdf_dates", True):
+        return events
+
+    # Nie pobieraj osobno stron eSesji przez requests (już przeskanowane w sesji przeglądarki)
+    if "esesja.pl" in urlparse(entry["u"]).netloc.lower():
         return events
 
     resp = fetch_url(entry["u"], timeout=15, referer=src["url"])
@@ -894,7 +1219,13 @@ def main():
         if not src.get("enabled", True):
             continue
         print(f"Sprawdzam [{src['code']}] {src['url']}...")
-        fetched = fetch_source_entries(src)
+        fetched, direct_events = fetch_source_entries(src)
+
+        for ev in direct_events:
+            if ev["id"] not in existing_events:
+                existing_events[ev["id"]] = ev
+                new_events_count += 1
+
         for entry in fetched:
             if entry["id"] not in seen_items:
                 seen_items.add(entry["id"])
