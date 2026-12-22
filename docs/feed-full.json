@@ -1,6 +1,6 @@
 {
-  "ts": 1797932834,
-  "updated_label": "22.12.2026 10:47",
+  "ts": 1797933700,
+  "updated_label": "22.12.2026 11:02",
   "sources": [
     {
       "code": "ES-MNR",
@@ -41,134 +41,354 @@
   ],
   "items": [
     {
+      "id": "18d6c3f242e46c",
+      "s": "BIP-MNR",
+      "d": "22.12 11:01",
+      "t": "Referat Zarządzania Kryzysowego i Ochrony Ludności (RZKiOL)",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=602&bsc=N"
+    },
+    {
+      "id": "e8822c3f196fe5",
+      "s": "BIP-MNR",
+      "d": "22.12 11:01",
+      "t": "Wydział Spraw Obywatelskich (SO)",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=105&bsc=N"
+    },
+    {
+      "id": "da569d6587e94c",
+      "s": "BIP-MNR",
+      "d": "22.12 11:01",
+      "t": "Wykaz telefonów",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=76&bsc=N"
+    },
+    {
+      "id": "4c54273ff9e187",
+      "s": "BIP-MNR",
+      "d": "22.12 11:01",
+      "t": "Pracownicy wydziału",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=388&bsc=N"
+    },
+    {
+      "id": "40ae4ce213a711",
+      "s": "BIP-MNR",
+      "d": "22.12 11:01",
+      "t": "Informacja o wyniku przetargu - ul. Akacjowa nr 9/I/13 (lokal mieszkalny)",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=190&id=11974"
+    },
+    {
+      "id": "0260929d9f4ae8",
+      "s": "BIP-MNR",
+      "d": "22.12 11:01",
+      "t": "Zarządzenie nr 230/2026",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=190&id=11973"
+    },
+    {
+      "id": "9e8fee4a3a0423",
+      "s": "BIP-MNR",
+      "d": "22.12 11:01",
+      "t": "Zarządzenie nr 229/2026",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=190&id=11972"
+    },
+    {
+      "id": "905025d778f4f6",
+      "s": "BIP-MNR",
+      "d": "22.12 11:01",
+      "t": "Zarządzenie nr 228/2026",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=190&id=11971"
+    },
+    {
+      "id": "11326fecff245a",
+      "s": "BIP-MNR",
+      "d": "22.12 11:01",
+      "t": "Opinia RIO Uchwała Nr SO.0010.X103.2026",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=601&id=11968"
+    },
+    {
+      "id": "b4d89bf90a6655",
+      "s": "BIP-MNR",
+      "d": "22.12 11:01",
+      "t": "Opinia RIO Uchwała Nr SO.0010.X.104.2026",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=601&id=11969"
+    },
+    {
+      "id": "7d3f5bbbb839dd",
+      "s": "BIP-MNR",
+      "d": "22.12 11:01",
+      "t": "Opinia RIO Uchwała Nr SO.0010.X.105.2026",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=601&id=11970"
+    },
+    {
+      "id": "e5bdf843d753d5",
+      "s": "BIP-MNR",
+      "d": "22.12 11:01",
+      "t": "Zarządzenie nr 231/26 Burmistrza Miasta Nowa Ruda zmieniające Zarządzenie nr 204/26 w sprawie ogłoszenie konkursu na realizację zadań publicznych z zakresu kultury fizycznej i sportu w 2027 r. pn. Organizacja zajęć z zakresu kultury fizycznej i sp",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=585&id=11967"
+    },
+    {
       "id": "13db09630037ea",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "Parking za budynkiem Urzędu Gminy Nowa Ruda wyłączony z użytkowania",
       "u": "https://bip.gmina.nowaruda.pl/artykul/parking-za-budynkiem-urzedu-gminy-nowa-ruda-wylaczony-z-uzytkowania"
     },
     {
       "id": "37e82a44fac8b9",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "Ważna informacja",
       "u": "https://bip.gmina.nowaruda.pl/artykul/wazna-informacja"
     },
     {
       "id": "47bca7643fed74",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "Dokumenty prześlesz ePUAP-em tylko do końca roku",
       "u": "https://bip.gmina.nowaruda.pl/artykul/dokumenty-przeslesz-epuap-em-tylko-do-konca-roku"
     },
     {
       "id": "82f84b8ae9a4a9",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "Witamy na nowej stronie Biuletynu Informacji Publicznej",
       "u": "https://bip.gmina.nowaruda.pl/artykul/witamy-na-nowej-stronie-biuletynu-informacji-publicznej"
     },
     {
       "id": "cce39df2985f2e",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "Taryfa dla zbiorowego zaopatrzenia w wodę",
       "u": "https://bip.gmina.nowaruda.pl/artykul/taryfa-dla-zbiorowego-zaopatrzenia-w-wode"
     },
     {
       "id": "3ee3967e532963",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "276/XXXVIII/26",
       "u": "https://bip.gmina.nowaruda.pl/uchwala/u-276-xxxviii-26"
     },
     {
       "id": "37bbc2eec2ceb6",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "278/XXXVIII/26",
       "u": "https://bip.gmina.nowaruda.pl/uchwala/u-278-xxxviii-26"
     },
     {
       "id": "0e3e3ef86e91b9",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "277/XXXVIII/26",
       "u": "https://bip.gmina.nowaruda.pl/uchwala/u-277-xxxviii-26"
     },
     {
       "id": "9e8b80f7e02166",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "275/XXXVIII/26",
       "u": "https://bip.gmina.nowaruda.pl/uchwala/u-275-xxxviii-26"
     },
     {
+      "id": "62a3b55a42aa89",
+      "s": "BIP-GNR",
+      "d": "22.12 11:01",
+      "t": "164/XXIV/25",
+      "u": "https://bip.gmina.nowaruda.pl/uchwala/u-164-xxiv-25"
+    },
+    {
       "id": "dd8e1f2e26e7a9",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "274/XXXVIII/26",
       "u": "https://bip.gmina.nowaruda.pl/uchwala/u-274-xxxviii-26"
     },
     {
-      "id": "9327b55d36c923",
+      "id": "198cb59bc26bcd",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
-      "t": "273/XXXVIII/26",
-      "u": "https://bip.gmina.nowaruda.pl/uchwala/u-273-xxxviii-26"
+      "d": "22.12 11:01",
+      "t": "163/XXIV/25",
+      "u": "https://bip.gmina.nowaruda.pl/uchwala/u-163-xxiv-25"
     },
     {
       "id": "e46791e66903f9",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "Informacja o posiedzeniu Komisji Rozwoju Gospodarczego w dniu 30 grudnia 2026 r. w sali remizy Ochotniczej Straży Pożarnej w Bożkowie, 57-441 Bożków 89G",
       "u": "https://bip.gmina.nowaruda.pl/artykul/informacja-o-posiedzeniu-komisji-rozwoju-gospodarczego-w-dniu-30-grudnia-2026-r-w-sali-remizy-ochotniczej-strazy-pozarnej-w-bozkowie-57-441-bozkow-89g"
     },
     {
       "id": "583368089d8a70",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "Informacja o posiedzeniu Komisji Spraw Społecznych, Bezpieczeństwa i Porządku Publicznego w dniu 30 grudnia 2026 r. w sali remizy Ochotniczej Straży Pożarnej w Bożkowie, 57-441 Bożków 89G",
       "u": "https://bip.gmina.nowaruda.pl/artykul/informacja-o-posiedzeniu-komisji-spraw-spolecznych-bezpieczenstwa-i-porzadku-publicznego-w-dniu-30-grudnia-2026-r-w-sali-remizy-ochotniczej-strazy-pozarnej-w-bozkowie-57-441-bozkow-89g"
     },
     {
       "id": "1c1236ffc149a2",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "Informacja o posiedzeniu Komisji Oświaty, Kultury, Sportu i Zdrowia w dniu 30 grudnia 2026 r. w sali remizy Ochotniczej Straży Pożarnej w Bożkowie, 57-441 Bożków 89G",
       "u": "https://bip.gmina.nowaruda.pl/artykul/informacja-o-posiedzeniu-komisji-oswiaty-kultury-sportu-i-zdrowia-w-dniu-30-grudnia-2026-r-w-sali-remizy-ochotniczej-strazy-pozarnej-w-bozkowie-57-441-bozkow-89g"
     },
     {
       "id": "1c48c4fc073a90",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "Informacja o posiedzeniu Komisji Budżetu i Finansów w dniu 30 grudnia 2026 r. w sali remizy Ochotniczej Straży Pożarnej w Bożkowie, 57-441 Bożków 89G",
       "u": "https://bip.gmina.nowaruda.pl/artykul/informacja-o-posiedzeniu-komisji-budzetu-i-finansow-w-dniu-30-grudnia-2026-r-w-sali-remizy-ochotniczej-strazy-pozarnej-w-bozkowie-57-441-bozkow-89g"
     },
     {
       "id": "4ad69f32ac4837",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "zawiadomienie . Plik w formacie: pdf . Rozmiar pliku: 191 kB . Otwiera się w nowej karcie.",
       "u": "https://bip.gmina.nowaruda.pl/attachments/20347/download/zawiadomienie"
     },
     {
       "id": "af4a9fe89c07d1",
       "s": "BIP-GNR",
-      "d": "22.12 10:47",
+      "d": "22.12 11:01",
       "t": "Zapisz do PDF . Ta sama treść dostępna jest na bieżącej stronie",
       "u": "https://bip.gmina.nowaruda.pl/zapisz-do-pdf/zawiadomienie-o-xxxix-sesja-rady-gminy-nowa-ruda-ktora-odbedzie-sie-30-grudnia-2026-roku-o-godz-9-30-w-sali-remizy-ochotniczej-strazy-pozarnej-w-bozkowie-57-441-bozkow-89g"
+    },
+    {
+      "id": "d4536de7032fab",
+      "s": "BIP-RAD",
+      "d": "22.12 11:01",
+      "t": "Wykaz pracowników",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=141&bsc=N"
+    },
+    {
+      "id": "1a672f04df402e",
+      "s": "BIP-RAD",
+      "d": "22.12 11:01",
+      "t": "Karta kąpieliska - BOTANICA ACTIVE PARK",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=815&bsc=N"
+    },
+    {
+      "id": "52ab031e721137",
+      "s": "BIP-RAD",
+      "d": "22.12 11:01",
+      "t": "Obwieszczenie o wystąpieniu o wydanie opinii w postępowaniu pod nazwą: „Budowa wiaduktu kolejowego w ciągu linii kolejowej nr 327 na odcinku Ścinawka Średnia – Radków”",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=248&id=5832"
+    },
+    {
+      "id": "33a79e2362b47a",
+      "s": "BIP-RAD",
+      "d": "22.12 11:01",
+      "t": "Rejestr działalności regulowanej w zakresie odbierania odpadów komunalnych od właścicieli nieruchomości z terenu miasta i gminy Radków",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=571&id=828"
+    },
+    {
+      "id": "be6ac48e0de248",
+      "s": "BIP-RAD",
+      "d": "22.12 11:01",
+      "t": "Projekt budżetu na 2027 r.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1320&id=5795"
+    },
+    {
+      "id": "30db393b0dba8f",
+      "s": "BIP-RAD",
+      "d": "22.12 11:01",
+      "t": "Projekt WPF na 2027 r.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1320&id=5796"
+    },
+    {
+      "id": "b8e0b27becf55f",
+      "s": "BIP-RAD",
+      "d": "22.12 11:01",
+      "t": "Przetarg nieograniczony na sprzedaż samochodu marki DACIA DUSTER",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=213&id=5831"
+    },
+    {
+      "id": "aa3679b4f7b1f2",
+      "s": "BIP-PKL",
+      "d": "22.12 11:01",
+      "t": "ZPAiB.6743.25.30.2026.AB5",
+      "u": "https://bip.powiat.klodzko.pl/13674/zpaib674325302026ab5.html"
+    },
+    {
+      "id": "a5a71340befbd2",
+      "s": "BIP-PKL",
+      "d": "22.12 11:01",
+      "t": "Zarządzenia Starosty Kłodzkiego - 2026 rok",
+      "u": "https://bip.powiat.klodzko.pl/11789/zarzadzenia-starosty-klodzkiego-2026-rok.html"
+    },
+    {
+      "id": "91740f378a8cb6",
+      "s": "BIP-PKL",
+      "d": "22.12 11:01",
+      "t": "ZPAIB.6743.18.37.2026.AB9",
+      "u": "https://bip.powiat.klodzko.pl/13502/zpaib674318372026ab9.html"
+    },
+    {
+      "id": "4c6f393e52e81c",
+      "s": "BIP-PKL",
+      "d": "22.12 11:01",
+      "t": "Informacja o czynnościach związanych z ustaleniem przebiegu granic działek ewidencyjnych nr 172/7 m.in. z działkami sąsiednimi nr 180/3, 139/2, obręb Bieganów, gmina Nowa Ruda",
+      "u": "https://bip.powiat.klodzko.pl/13697/informacja-o-czynnosciach-zwiazanych-z-ustaleniem-przebiegu-granic-dzialek-ewidencyjnych-nr-1727-min-z-dzialkami-sasiednimi-nr-1803-1392-obreb-bieganow-gmina-nowa-ruda.html"
+    },
+    {
+      "id": "b32f1f7249bbe8",
+      "s": "BIP-PKL",
+      "d": "22.12 11:01",
+      "t": "Uchwały Zarządu Powiatu Kłodzkiego VII kadencji z dnia 15 grudnia 2026 roku",
+      "u": "https://bip.powiat.klodzko.pl/13696/uchwaly-zarzadu-powiatu-klodzkiego-vii-kadencji-z-dnia-15-grudnia-2026-roku.html"
+    },
+    {
+      "id": "7ed8b78943e4ee",
+      "s": "BIP-PKL",
+      "d": "22.12 11:01",
+      "t": "Uchwały Zarządu Powiatu Kłodzkiego VII kadencji z dnia 09 grudnia 2026 roku",
+      "u": "https://bip.powiat.klodzko.pl/13681/uchwaly-zarzadu-powiatu-klodzkiego-vii-kadencji-z-dnia-09-grudnia-2026-roku.html"
+    },
+    {
+      "id": "7c8f4c671b6190",
+      "s": "BIP-PKL",
+      "d": "22.12 11:01",
+      "t": "Robert Karbownik",
+      "u": "https://bip.powiat.klodzko.pl/13695/robert-karbownik.html"
+    },
+    {
+      "id": "f1d843ee692b4e",
+      "s": "BIP-PKL",
+      "d": "22.12 11:01",
+      "t": "XVII sesja Rady Powiatu Kłodzkiego w dniu 22 grudnia 2026 roku",
+      "u": "https://bip.powiat.klodzko.pl/13655/xvii-sesja-rady-powiatu-klodzkiego-w-dniu-22-grudnia-2026-roku.html"
+    },
+    {
+      "id": "c04fc3a41621c2",
+      "s": "BIP-PKL",
+      "d": "22.12 11:01",
+      "t": "ZPAiB.6743.22.16.2026.AB5",
+      "u": "https://bip.powiat.klodzko.pl/13629/zpaib674322162026ab5.html"
+    },
+    {
+      "id": "791dbdaa1ab78c",
+      "s": "BIP-PKL",
+      "d": "22.12 11:01",
+      "t": "Wnioski Komisji Edukacji - 2027 rok",
+      "u": "https://bip.powiat.klodzko.pl/13692/wnioski-komisji-edukacji-2027-rok.html"
     }
   ],
   "events": [
     {
-      "id": "2dc64763bcc8ec",
+      "id": "c007bb21dcffad",
       "s": "BIP-GNR",
       "k": "K",
-      "at": 1798614000,
-      "d": "30.12 08:00",
-      "t": "Komisja Budżetu i Finansów",
-      "u": "https://bip.gmina.nowaruda.pl/attachments/20348/download/informacja",
+      "at": 1798615800,
+      "d": "30.12 08:30",
+      "t": "Komisja Spraw Społecznych, Bezpieczeństwa i Porządku Publicznego",
+      "u": "https://bip.gmina.nowaruda.pl/attachments/20350/download/informacja",
+      "ocr": false
+    },
+    {
+      "id": "0230e47115e5fd",
+      "s": "BIP-GNR",
+      "k": "K",
+      "at": 1798617000,
+      "d": "30.12 08:50",
+      "t": "Komisja Rozwoju Gospodarczego",
+      "u": "https://bip.gmina.nowaruda.pl/attachments/20351/download/informacja",
       "ocr": false
     }
   ]

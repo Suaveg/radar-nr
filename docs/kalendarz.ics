@@ -5,12 +5,21 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:Radar Samorządowy (Sesje i Komisje)
 X-WR-TIMEZONE:Europe/Warsaw
 BEGIN:VEVENT
-UID:2dc64763bcc8ec@radar-nr.local
-DTSTAMP:20261222T094738Z
-DTSTART:20261230T070000Z
-DTEND:20261230T090000Z
-SUMMARY:[BIP-GNR] KOMISJA: Komisja Budżetu i Finansów
-DESCRIPTION:Źródło: BIP-GNR\nLink: https://bip.gmina.nowaruda.pl/attachments/20348/download/informacja
-URL:https://bip.gmina.nowaruda.pl/attachments/20348/download/informacja
+UID:c007bb21dcffad@radar-nr.local
+DTSTAMP:20261222T100203Z
+DTSTART:20261230T073000Z
+DTEND:20261230T093000Z
+SUMMARY:[BIP-GNR] KOMISJA: Komisja Spraw Społecznych  Bezpieczeństwa i Porządku Publicznego
+DESCRIPTION:Źródło: BIP-GNR\nLink: https://bip.gmina.nowaruda.pl/attachments/20350/download/informacja
+URL:https://bip.gmina.nowaruda.pl/attachments/20350/download/informacja
+END:VEVENT
+BEGIN:VEVENT
+UID:0230e47115e5fd@radar-nr.local
+DTSTAMP:20261222T100203Z
+DTSTART:20261230T075000Z
+DTEND:20261230T095000Z
+SUMMARY:[BIP-GNR] KOMISJA: Komisja Rozwoju Gospodarczego
+DESCRIPTION:Źródło: BIP-GNR\nLink: https://bip.gmina.nowaruda.pl/attachments/20351/download/informacja
+URL:https://bip.gmina.nowaruda.pl/attachments/20351/download/informacja
 END:VEVENT
 END:VCALENDAR
