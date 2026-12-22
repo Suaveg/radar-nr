@@ -60,6 +60,41 @@ let prefs = loadPrefs();
 let prevSeenIds = loadSeenIds();
 
 // =============================================================================
+// WYKRYWANIE ŚRODOWISKA (DESKTOP BROWSER / MOBILE BROWSER / MOBILE APP)
+// =============================================================================
+function detectSurface() {
+  const isStandalone =
+    (window.matchMedia &&
+      (window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        window.matchMedia("(display-mode: minimal-ui)").matches)) ||
+    window.navigator.standalone === true ||
+    document.referrer.startsWith("android-app://");
+
+  const isMobileViewport =
+    (window.matchMedia &&
+      (window.matchMedia("(pointer: coarse)").matches ||
+        window.matchMedia("(max-width: 768px)").matches)) ||
+    Boolean(navigator.userAgentData && navigator.userAgentData.mobile);
+
+  let surface = "desktop-browser";
+  if (isStandalone) {
+    surface = "mobile-app";
+  } else if (isMobileViewport) {
+    surface = "mobile-browser";
+  }
+
+  document.documentElement.setAttribute("data-surface", surface);
+
+  const banner = document.getElementById("installBanner");
+  if (banner && surface === "mobile-app") {
+    banner.classList.add("hidden");
+  }
+
+  return surface;
+}
+
+// =============================================================================
 // MOTYW JASNY / CIEMNY
 // =============================================================================
 function applyTheme(theme) {
@@ -629,6 +664,7 @@ async function sendLocalTestNotification() {
 }
 
 function renderAll() {
+  detectSurface();
   renderHeroMeeting();
   renderJstChips();
   renderEntries();
@@ -725,7 +761,9 @@ document.getElementById("btnCopySource").addEventListener("click", async () => {
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
-  document.getElementById("installBanner").classList.remove("hidden");
+  if (detectSurface() !== "mobile-app") {
+    document.getElementById("installBanner").classList.remove("hidden");
+  }
 });
 
 document.getElementById("btnInstall").addEventListener("click", async () => {
@@ -736,11 +774,20 @@ document.getElementById("btnInstall").addEventListener("click", async () => {
   document.getElementById("installBanner").classList.add("hidden");
 });
 
+window.addEventListener("resize", detectSurface, { passive: true });
+if (window.matchMedia) {
+  const displayModeQuery = window.matchMedia("(display-mode: standalone)");
+  if (displayModeQuery.addEventListener) {
+    displayModeQuery.addEventListener("change", detectSurface);
+  }
+}
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(console.error);
   });
 }
 
+detectSurface();
 initTheme();
 fetchFeed(false);
