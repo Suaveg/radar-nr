@@ -91,7 +91,7 @@ DATE_ONLY_RE = re.compile(
 )
 
 COMMITTEE_NAME_RE = re.compile(
-    r"(Komisj[aieę]\s+[A-ZĄĆĘŁŃÓŚŹŻa-ząćęłńóśźż0-9,\-\s]{3,80})",
+    r"(Komisj[aieę]\s+(?:(?!\bporządek\b|\b(?:zawiadomieni|posiedzeni|odbędzie|zwołuje|w\s+dniu|z\s+dnia|na\s+dzień|dnia\s+\d))[A-ZĄĆĘŁŃÓŚŹŻa-ząćęłńóśźż0-9,\-\s]){3,85})",
     re.IGNORECASE,
 )
 
@@ -185,22 +185,61 @@ def parse_rss_xml(content: bytes, src: dict, now_label: str) -> list[dict]:
     return entries
 
 
+SKIP_NAV_WORDS = (
+    "rejestr zmian", "mapa serwisu", "instrukcja obsługi", "polityka prywatności",
+    "polityce prywatności", "polityki prywatności", "deklaracja dostępności",
+    "ostatnie zmiany", "strona główna", "przejdź do", "alt +", "alt+",
+    "przydatne informacje", "aktualności", "cookies", "cookie", "rodo",
+    "redakcja bip", "redakcja serwisu", "kontakt", "pomoc", "wersja kontrastowa",
+    "wysoki kontrast", "powiększ czcionkę", "pomniejsz czcionkę", "szukaj w bip",
+    "wyszukiwarka", "logowanie", "zaloguj", "archiwum bip", "powrót", "więcej",
+    "czytaj więcej", "zobacz więcej", "zobacz wszystkie", "podmiot udostępniający",
+    "statystyki", "dane teleadresowe", "godziny pracy", "menu główne",
+    "nawigacja", "skróty klawiszowe", "panel redakcyjny",
+)
+
+
+def is_nav_chrome(a_tag, text: str) -> bool:
+    low = text.lower()
+    if any(skip in low for skip in SKIP_NAV_WORDS):
+        return True
+    for parent in a_tag.parents:
+        pname = getattr(parent, "name", "")
+        if pname in ("header", "nav", "footer", "aside"):
+            return True
+        if pname in ("div", "ul", "section"):
+            attrs = " ".join(
+                [str(parent.get("id") or "")]
+                + [str(c) for c in (parent.get("class") or [])]
+            ).lower()
+            if any(k in attrs for k in (
+                "skip", "header", "footer", "stopka", "naglow", "accessibility",
+                "cookie", "wcag", "top-menu", "topbar", "leftmenu", "rightmenu",
+                "sidebar", "menu_gorne", "menu_lewe", "breadcrumbs", "okruszki"
+            )):
+                return True
+    return False
+
+
 def parse_esesja(soup: BeautifulSoup, base_url: str, src: dict, now_label: str) -> list[dict]:
     entries = []
     seen_hrefs = set()
-    # eSesja zwykle linkuje posiedzenia/transmisje/dokumenty przez /posiedzenie/, /transmisja/, /grupa/, /uchwala/
+    segments = (
+        "/posiedzeni", "/transmisj", "/glosowani", "/uchwal",
+        "/interpelacj", "/dokument", "/komisj", "/sesj", "/porzad",
+        "/harmonogram", "idposiedzenia", "posiedzenie"
+    )
     for a in soup.find_all("a", href=True):
         href = a["href"].strip()
         text = clean_text(a.get_text(" ", strip=True))
-        if len(text) < 8:
+        if len(text) < 8 or href.startswith(("#", "javascript:", "mailto:", "tel:")):
+            continue
+        if is_nav_chrome(a, text):
             continue
         low_href = href.lower()
-        if any(seg in low_href for seg in (
-            "/posiedzenie/", "/transmisja/", "/glosowanie/", "/uchwala/",
-            "/interpelacj", "/dokument", "/komisj", "/sesj"
-        )):
+        if any(seg in low_href for seg in segments):
             full_url = urljoin(base_url, href)
-            if full_url in seen_hrefs:
+            if full_url in seen_hrefs or full_url.rstrip("/") == base_url.rstrip("/"):
                 continue
             seen_hrefs.add(full_url)
             entries.append({
@@ -216,33 +255,56 @@ def parse_esesja(soup: BeautifulSoup, base_url: str, src: dict, now_label: str) 
 
 
 def parse_biuletyn_net(soup: BeautifulSoup, base_url: str, src: dict, now_label: str) -> list[dict]:
+    """Parser pod rejestr zmian biuletyn.net (Nowa Ruda, Radków itd.) z odfiltrowaniem menu/stopki."""
     entries = []
     seen_hrefs = set()
-    # Silnik biuletyn.net (Nowa Ruda, Radków itd.): wpisy w rej. zmian mają linki ?bip=2&cid=... lub ?id=...
-    for a in soup.find_all("a", href=True):
-        href = a["href"].strip()
-        text = clean_text(a.get_text(" ", strip=True))
-        if len(text) < 10:
-            continue
-        if any(skip in text.lower() for skip in (
-            "rejestr zmian", "mapa serwisu", "instrukcja obsługi", "polityka prywatności",
-            "deklaracja dostępności", "ostatnie zmiany", "strona główna"
-        )):
-            continue
-        if "bip=" in href or "id=" in href or "cid=" in href:
-            full_url = urljoin(base_url, href)
-            if full_url == base_url or full_url in seen_hrefs:
-                continue
-            seen_hrefs.add(full_url)
-            entries.append({
-                "id": make_id(src["code"], text, full_url),
-                "s": src["code"],
-                "d": now_label,
-                "t": text,
-                "u": full_url,
-            })
-            if len(entries) >= 12:
-                break
+
+    candidates = []
+    for sel in ("main", "#main", "#content", ".content", "#tresc", ".tresc", "#center", ".main-content"):
+        node = soup.select_one(sel)
+        if node and len(node.find_all("a", href=True)) >= 3:
+            candidates.append(node)
+            break
+    if not candidates:
+        candidates = [soup]
+
+    # Przebieg 1: preferuj wiersze tabeli z datą lub linki do konkretnych dokumentów (?bip=2 / id=)
+    # Przebieg 2: pozostałe linki treściowe (nadal bez nagłówka, menu i stopki)
+    for strict_pass in (True, False):
+        for container in candidates:
+            for a in container.find_all("a", href=True):
+                href = a["href"].strip()
+                text = clean_text(a.get_text(" ", strip=True))
+                if len(text) < 12 or href.startswith(("#", "javascript:", "mailto:", "tel:")):
+                    continue
+                if "alt+" in text.lower().replace(" ", "") or is_nav_chrome(a, text):
+                    continue
+                if not any(k in href.lower() for k in ("bip=", "cid=", "id=", ".pdf", "plik", "dokument")):
+                    continue
+
+                if strict_pass:
+                    tr = a.find_parent("tr")
+                    row_text = tr.get_text(" ", strip=True) if tr else ""
+                    has_date = bool(DATE_ONLY_RE.search(row_text) or re.search(r"20\d{2}-\d{2}-\d{2}", row_text))
+                    is_article = "bip=2" in href.lower() or "id=" in href.lower()
+                    if not (has_date or is_article):
+                        continue
+
+                full_url = urljoin(base_url, href)
+                if full_url == base_url or full_url in seen_hrefs:
+                    continue
+                seen_hrefs.add(full_url)
+                entries.append({
+                    "id": make_id(src["code"], text, full_url),
+                    "s": src["code"],
+                    "d": now_label,
+                    "t": text,
+                    "u": full_url,
+                })
+                if len(entries) >= 12:
+                    return entries
+        if entries:
+            return entries
     return entries
 
 
@@ -280,10 +342,7 @@ def parse_generic_html(soup: BeautifulSoup, base_url: str, src: dict, now_label:
         href = a["href"].strip()
         if len(text) < 14 or href.startswith(("#", "javascript:", "mailto:", "tel:")):
             continue
-        if any(skip in text.lower() for skip in (
-            "polityka prywatności", "deklaracja dostępności", "mapa serwisu",
-            "przejdź do treści", "czytaj więcej", "zobacz więcej", "cookies"
-        )):
+        if is_nav_chrome(a, text):
             continue
         full_url = urljoin(base_url, href)
         if full_url in seen_hrefs:
@@ -311,6 +370,7 @@ def fetch_source_entries(src: dict) -> list[dict]:
     for url in urls_to_check:
         resp = fetch_url(url)
         if not resp:
+            print(f"  [DIAG {src['code']}] Brak odpowiedzi dla: {url}")
             continue
 
         ctype = (resp.headers.get("Content-Type") or "").lower()
@@ -318,10 +378,17 @@ def fetch_source_entries(src: dict) -> list[dict]:
 
         if mode == "rss" or "xml" in ctype or "rss" in ctype or "atom" in ctype:
             items = parse_rss_xml(resp.content, src, now_label)
+            print(f"  [DIAG {src['code']}] RSS {resp.status_code} ({len(resp.content)} B) -> {len(items)} wpisów")
         else:
             soup = BeautifulSoup(resp.text, "html.parser")
+            page_title = clean_text(soup.title.get_text(" ", strip=True), 60) if soup.title else "(brak)"
+            all_links = soup.find_all("a", href=True)
+            print(
+                f"  [DIAG {src['code']}] HTTP {resp.status_code} | URL końcowy: {resp.url} | "
+                f"HTML: {len(resp.text)} B | Title: '{page_title}' | Linki <a>: {len(all_links)}"
+            )
+
             if mode == "auto":
-                # 1) Sprawdź link RSS/Atom w nagłówku HTML
                 rss_link = soup.find("link", attrs={"type": re.compile(r"(rss|atom)\+xml", re.I)})
                 if rss_link and rss_link.get("href"):
                     rss_resp = fetch_url(urljoin(url, rss_link["href"]))
@@ -329,13 +396,21 @@ def fetch_source_entries(src: dict) -> list[dict]:
                         items = parse_rss_xml(rss_resp.content, src, now_label)
 
             if not items:
-                host = urlparse(url).netloc.lower()
+                host = urlparse(resp.url).netloc.lower()
                 if mode == "esesja" or "esesja.pl" in host:
-                    items = parse_esesja(soup, url, src, now_label)
+                    items = parse_esesja(soup, resp.url, src, now_label)
                 elif mode == "biuletyn_net" or "biuletyn.net" in host:
-                    items = parse_biuletyn_net(soup, url, src, now_label)
+                    items = parse_biuletyn_net(soup, resp.url, src, now_label)
                 if not items:
-                    items = parse_generic_html(soup, url, src, now_label)
+                    items = parse_generic_html(soup, resp.url, src, now_label)
+
+            print(f"  [DIAG {src['code']}] Sparsowano: {len(items)} wpisów z {url}")
+            if not items:
+                sample = [
+                    (clean_text(a.get_text(" ", strip=True), 35), a["href"][:60])
+                    for a in all_links[:8]
+                ]
+                print(f"  [DIAG {src['code']}] Przykładowe linki w HTML: {sample}")
 
         for it in items:
             if it["id"] in seen_ids:
@@ -346,7 +421,6 @@ def fetch_source_entries(src: dict) -> list[dict]:
             collected.append(it)
 
     return collected
-
 
 # ==============================================================================
 # EKSTRAKCJA TERMINÓW Z TREŚCI I ZAŁĄCZNIKÓW (PDF + OCR + DOCX + DOC)
@@ -437,7 +511,7 @@ def parse_datetimes_from_text(text: str, default_title: str, src: dict, link: st
         end_ctx = min(len(norm), m.end() + 100)
         ctx = norm[start_ctx:end_ctx]
         cm = COMMITTEE_NAME_RE.search(ctx)
-        event_title = clean_text(cm.group(1), 90) if cm else clean_text(default_title, 90)
+        event_title = clean_text(cm.group(1).rstrip(" ,.-:;"), 90) if cm else clean_text(default_title, 90)
 
         allowed, kind = committee_allowed(event_title + " " + default_title, cal_cfg)
         if not allowed:
