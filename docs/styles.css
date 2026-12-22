@@ -914,166 +914,178 @@ main {
 }
 
 /* ==========================================================================
-   TELEFONY (zarówno Chrome na telefonie, jak i zainstalowana aplikacja)
-   Nie dotyczy desktop-browser (komputer pozostaje bez zmian)
+   TELEFONY (Chrome na telefonie oraz zainstalowana aplikacja)
+   Komputer pozostaje bez zmian
    ========================================================================== */
-@media (max-width: 899px) {
-  :root:not([data-surface="desktop-browser"]) body {
+@media (max-width: 768px) {
+  body {
     padding-bottom: calc(138px + env(safe-area-inset-bottom, 0px));
   }
 
-  :root:not([data-surface="desktop-browser"]) .brand-logo {
+  .brand-logo {
     width: 60px;
     height: 60px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .brand-text h1 {
+  .brand-text h1 {
     font-size: 30px;
     line-height: 1.12;
   }
 
-  :root:not([data-surface="desktop-browser"]) .brand-sub {
+  .brand-sub {
     font-size: 20px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .circle-btn {
+  .circle-btn {
     width: 62px;
     height: 62px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .circle-btn svg {
+  .circle-btn svg {
     width: 28px;
     height: 28px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .hero-kicker {
+  .hero-kicker {
     font-size: 18px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .hero-title {
+  .hero-title {
     font-size: 30px;
     line-height: 1.24;
   }
 
-  :root:not([data-surface="desktop-browser"]) .hero-sub {
+  .hero-sub {
     font-size: 22px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .hero-pill {
+  .hero-pill {
     font-size: 20px;
     padding: 10px 18px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .search-wrap input {
+  .search-wrap input {
     min-height: 70px;
     font-size: 24px;
     padding-left: 60px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .search-icon {
+  .search-icon {
     width: 28px;
     height: 28px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .chip {
+  .chip {
     min-height: 60px;
     font-size: 22px;
     padding: 0 22px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .chip-count {
+  .chip-count {
     font-size: 18px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .badge {
+  .badge {
     font-size: 20px;
     padding: 7px 14px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .date-text {
+  .date-text {
     font-size: 21px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .entry-link {
-    font-size: 34px;
+  .entry-link {
+    font-size: 30px;
     line-height: 1.26;
     margin-bottom: 18px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .entry-footer {
+  .entry-footer {
     flex-direction: column;
     align-items: stretch;
     gap: 14px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .inst-fullname {
+  .inst-fullname {
     font-size: 22px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .card-actions {
+  .card-actions {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 12px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .mini-btn {
+  .mini-btn {
     min-height: 64px;
     font-size: 24px;
     padding: 0 20px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .mini-btn svg {
+  .mini-btn svg {
     width: 24px;
     height: 24px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .section-title {
+  .section-title {
     font-size: 28px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .section-sub,
-  :root:not([data-surface="desktop-browser"]) .notice,
-  :root:not([data-surface="desktop-browser"]) .push-status,
-  :root:not([data-surface="desktop-browser"]) .toggle-label small {
+  .section-sub,
+  .notice,
+  .push-status,
+  .toggle-label small {
     font-size: 21px;
     line-height: 1.4;
   }
 
-  :root:not([data-surface="desktop-browser"]) .toggle-label strong,
-  :root:not([data-surface="desktop-browser"]) .mode-card strong {
+  .toggle-label strong,
+  .mode-card strong {
     font-size: 24px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .btn {
+  .btn {
     min-height: 60px;
     font-size: 22px;
     padding: 0 22px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .ics-card {
+  .ics-card {
     flex-direction: column;
     align-items: stretch;
   }
 
-  :root:not([data-surface="desktop-browser"]) .mode-grid {
+  .mode-grid {
     grid-template-columns: 1fr;
   }
 
-  :root:not([data-surface="desktop-browser"]) .app-footer {
+  .app-footer {
     font-size: 20px;
     padding: 18px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .nav-inner button {
+  .nav-inner button {
     min-height: 82px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .nav-inner button svg {
+  .nav-inner button svg {
     width: 22px;
     height: 22px;
   }
 
-  :root:not([data-surface="desktop-browser"]) .nav-inner button span:not(.nav-badge) {
+  .nav-inner button span:not(.nav-badge) {
     font-size: 20px;
+  }
+}
+
+@media (min-width: 769px) {
+  .entry-footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-actions {
+    display: flex;
   }
 }
