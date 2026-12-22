@@ -458,7 +458,6 @@ function renderSourcesSettings() {
     return;
   }
 
-  // Grupujemy źródła po JST, żeby nie wyświetlać osobnych przełączników dla pustych portali
   const grouped = JST_GROUPS.filter((g) => g.codes).map((g) => {
     const matching = srcs.filter((s) => g.codes.includes((s.code || "").toUpperCase()));
     return { group: g, sources: matching };
@@ -739,7 +738,7 @@ document.getElementById("btnInstall").addEventListener("click", async () => {
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(console.error);
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(console.error);
   });
 }
 
