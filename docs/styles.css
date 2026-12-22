@@ -1,29 +1,31 @@
 :root {
-  --bg: #0b0e14;
-  --surface: #121722;
-  --card: #161d2b;
-  --card-border: #263146;
-  --text: #eef3f9;
-  --muted: #9babc2;
-  --accent: #f59e0b;
-  --accent-text: #111318;
-  --nav-bg: rgba(14, 19, 29, 0.96);
+  --bg: #0d0f12;
+  --surface: #151920;
+  --card: #1b2029;
+  --card-border: #323946;
+  --text: #f4f5f7;
+  --muted: #b2b9c6;
+  --accent: #c8102e;
+  --accent-hover: #a60c26;
+  --accent-text: #ffffff;
+  --nav-bg: rgba(16, 19, 25, 0.97);
   --danger: #ef4444;
-  --ok: #10b981;
-  --shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  --ok: #16a34a;
+  --shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
 }
 
 :root[data-theme="light"] {
-  --bg: #eef2f7;
-  --surface: #f8fafc;
+  --bg: #f3f4f6;
+  --surface: #ffffff;
   --card: #ffffff;
-  --card-border: #d5dde8;
-  --text: #111827;
-  --muted: #526075;
-  --accent: #d97706;
+  --card-border: #d4d8df;
+  --text: #14171c;
+  --muted: #555d6a;
+  --accent: #b91c1c;
+  --accent-hover: #991b1b;
   --accent-text: #ffffff;
-  --nav-bg: rgba(255, 255, 255, 0.97);
-  --shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+  --nav-bg: rgba(255, 255, 255, 0.98);
+  --shadow: 0 8px 22px rgba(17, 24, 39, 0.08);
 }
 
 * {
@@ -43,7 +45,7 @@ body {
   color: var(--text);
   font-size: 16px;
   line-height: 1.45;
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
 }
 
 a {
@@ -71,13 +73,14 @@ a {
   margin-top: auto;
 }
 
+/* Nagłówek */
 .app-header {
   position: sticky;
   top: 0;
   z-index: 30;
   background: var(--nav-bg);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--card-border);
+  border-bottom: 2px solid var(--accent);
   padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 14px;
 }
 
@@ -102,6 +105,7 @@ a {
   height: 48px;
   border-radius: 14px;
   object-fit: cover;
+  border: 1px solid var(--card-border);
   flex-shrink: 0;
 }
 
@@ -204,8 +208,8 @@ main {
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
-  background: linear-gradient(145deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.06));
-  border: 1.5px solid rgba(245, 158, 11, 0.5);
+  background: linear-gradient(145deg, rgba(200, 16, 46, 0.22), rgba(200, 16, 46, 0.06));
+  border: 1.5px solid rgba(200, 16, 46, 0.65);
   border-radius: 22px;
   padding: 18px;
   margin-bottom: 16px;
@@ -339,7 +343,7 @@ main {
   font-size: 12.5px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.22);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .card {
@@ -352,7 +356,7 @@ main {
 }
 
 .entry-card.is-new {
-  border-color: rgba(245, 158, 11, 0.7);
+  border-color: var(--accent);
 }
 
 .entry-top {
@@ -379,18 +383,19 @@ main {
   font-weight: 700;
 }
 
-.badge.c-amber { background: rgba(245, 158, 11, 0.18); color: #d97706; }
-.badge.c-crimson { background: rgba(239, 68, 68, 0.18); color: #dc2626; }
-.badge.c-emerald { background: rgba(16, 185, 129, 0.18); color: #059669; }
-.badge.c-violet { background: rgba(139, 92, 246, 0.18); color: #7c3aed; }
-.badge.c-sky { background: rgba(14, 165, 233, 0.18); color: #0284c7; }
-.badge.new-tag { background: var(--ok); color: #062118; }
+/* Paleta spójna z czerwienią, bielą i grafitem */
+.badge.c-amber,
+.badge.c-crimson { background: rgba(200, 16, 46, 0.22); color: #ff6b81; }
+.badge.c-emerald { background: rgba(226, 232, 240, 0.16); color: #e2e8f0; }
+.badge.c-violet { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+.badge.c-sky { background: rgba(220, 38, 38, 0.16); color: #fca5a5; }
+.badge.new-tag { background: var(--accent); color: var(--accent-text); }
 
-:root:not([data-theme="light"]) .badge.c-amber { color: #fbbf24; }
-:root:not([data-theme="light"]) .badge.c-crimson { color: #f87171; }
-:root:not([data-theme="light"]) .badge.c-emerald { color: #34d399; }
-:root:not([data-theme="light"]) .badge.c-violet { color: #a78bfa; }
-:root:not([data-theme="light"]) .badge.c-sky { color: #38bdf8; }
+:root[data-theme="light"] .badge.c-amber,
+:root[data-theme="light"] .badge.c-crimson { background: rgba(185, 28, 28, 0.14); color: #991b1b; }
+:root[data-theme="light"] .badge.c-emerald { background: rgba(31, 41, 55, 0.12); color: #1f2937; }
+:root[data-theme="light"] .badge.c-violet { background: rgba(75, 85, 99, 0.14); color: #374151; }
+:root[data-theme="light"] .badge.c-sky { background: rgba(153, 27, 27, 0.12); color: #7f1d1d; }
 
 .channel-tag {
   background: rgba(148, 163, 184, 0.18);
@@ -488,7 +493,7 @@ main {
 }
 
 .cal-tile.session {
-  border-color: rgba(245, 158, 11, 0.65);
+  border-color: var(--accent);
 }
 
 .cal-month {
@@ -608,7 +613,7 @@ main {
 
 .mode-card.selected {
   border-color: var(--accent);
-  background: rgba(245, 158, 11, 0.14);
+  background: rgba(200, 16, 46, 0.14);
 }
 
 .mode-icon svg {
@@ -713,6 +718,10 @@ main {
   cursor: pointer;
 }
 
+.btn:hover {
+  background: var(--accent-hover);
+}
+
 .btn.secondary {
   background: var(--surface);
   color: var(--text);
@@ -730,6 +739,17 @@ main {
   color: var(--muted);
   margin: 12px 0 0;
   line-height: 1.5;
+}
+
+.app-footer {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--card-border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
 }
 
 .empty-state {
@@ -815,7 +835,7 @@ main {
 
 .nav-inner button.active {
   color: var(--accent);
-  background: rgba(245, 158, 11, 0.12);
+  background: rgba(200, 16, 46, 0.14);
 }
 
 .nav-inner button svg {
@@ -845,7 +865,6 @@ main {
   display: inline-flex;
 }
 
-/* 1. Chrome na komputerze */
 :root[data-surface="desktop-browser"] main {
   max-width: 980px;
 }
@@ -871,20 +890,6 @@ main {
 
 :root[data-surface="desktop-browser"] .card-actions {
   display: flex;
-}
-
-/* 2. Chrome na telefonie */
-:root[data-surface="mobile-browser"] .app-header {
-  padding-top: 12px;
-}
-
-:root[data-surface="mobile-browser"] .entry-link {
-  font-size: 19px;
-}
-
-/* 3. Zainstalowana aplikacja na telefonie (PWA / TWA) */
-:root[data-surface="mobile-app"] .app-header {
-  padding-top: calc(14px + env(safe-area-inset-top, 0px));
 }
 
 :root[data-surface="mobile-app"] .card {
