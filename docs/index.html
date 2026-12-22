@@ -38,14 +38,14 @@
 
   <main>
     <div id="installBanner" class="install-banner hidden">
-      <div>
+      <div class="install-copy">
         <strong>Zainstaluj Radar na telefonie</strong>
         <small>Ikona na pulpicie i powiadomienia Push w tle.</small>
       </div>
       <button id="btnInstall" class="btn sm">Instaluj</button>
     </div>
 
-    <!-- ZAKŁADKA 1: WPISY BIP / ESESJA -->
+    <!-- ZAKŁADKA 1: WPISY (PODZIAŁ NA JST) -->
     <section id="tab-entries" class="tab-panel active">
       <div id="heroNextMeeting" class="hero-meeting hidden" role="button" tabindex="0">
         <div class="hero-meeting-left">
@@ -62,7 +62,17 @@
           <input type="search" id="searchInput" placeholder="Szukaj uchwał, zarządzeń, przetargów..." autocomplete="off" />
           <button class="search-clear" id="btnClearSearch" aria-label="Wyczyść wyszukiwanie">×</button>
         </div>
-        <div id="sourceChips" class="chips"></div>
+
+        <!-- Filtry jednostek samorządu terytorialnego (zamiast kodów portali) -->
+        <div id="jstChips" class="chips jst-scroll" role="tablist" aria-label="Jednostki samorządu terytorialnego">
+          <button type="button" class="chip active" data-jst="ALL" role="tab" aria-selected="true">Wszystkie</button>
+          <button type="button" class="chip" data-jst="MNR" role="tab" aria-selected="false">Miasto Nowa Ruda</button>
+          <button type="button" class="chip" data-jst="GNR" role="tab" aria-selected="false">Gm. Nowa Ruda</button>
+          <button type="button" class="chip" data-jst="RAD" role="tab" aria-selected="false">Radków</button>
+          <button type="button" class="chip" data-jst="PKL" role="tab" aria-selected="false">Pow. Kłodzki</button>
+        </div>
+        <!-- Zachowany ukryty kontener na wypadek starszych odwołań w app.js -->
+        <div id="sourceChips" class="chips hidden" aria-hidden="true"></div>
       </div>
 
       <div id="entriesList">
@@ -74,12 +84,12 @@
 
     <!-- ZAKŁADKA 2: TERMINARZ SESJI I KOMISJI -->
     <section id="tab-events" class="tab-panel">
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
-        <div>
-          <strong style="font-size:15px;">Subskrybuj kalendarz (.ics)</strong>
-          <p class="section-sub" style="margin:3px 0 0;">Wszystkie sesje i komisje w Kalendarzu Google lub Apple.</p>
+      <div class="card ics-card">
+        <div class="ics-copy">
+          <strong>Subskrybuj kalendarz (.ics)</strong>
+          <p class="section-sub">Wszystkie sesje i komisje w Kalendarzu Google lub Apple.</p>
         </div>
-        <div style="display:flex; gap:6px; flex-shrink:0;">
+        <div class="ics-actions">
           <button id="btnCopyIcs" class="btn secondary sm" title="Skopiuj link subskrypcji">Link</button>
           <a href="./kalendarz.ics" class="btn sm" download>Pobierz</a>
         </div>
@@ -87,25 +97,25 @@
       <div id="eventsList"></div>
     </section>
 
-    <!-- ZAKŁADKA 3: ŹRÓDŁA I DODAWANIE NOWYCH GMIN -->
+    <!-- ZAKŁADKA 3: JEDNOSTKI I DODAWANIE NOWYCH GMIN -->
     <section id="tab-sources" class="tab-panel">
       <div class="card">
         <div class="section-head">
-          <h2 class="section-title">Obserwowane instytucje</h2>
-          <button id="btnToggleAllSources" class="mini-btn" style="color:var(--accent); font-weight:700;">Zaznacz wszystkie</button>
+          <h2 class="section-title">Obserwowane jednostki</h2>
+          <button id="btnToggleAllSources" class="mini-btn accent-link">Zaznacz wszystkie</button>
         </div>
-        <p class="section-sub">Wybrane instytucje dotyczą zarówno listy wpisów, jak i Twoich powiadomień Push.</p>
+        <p class="section-sub">Wybór dotyczy listy wpisów oraz powiadomień Push dla danej jednostki.</p>
         <div id="sourcesCheckboxes"></div>
       </div>
 
       <div class="card">
         <h2 class="section-title">Dodaj kolejną gminę, BIP lub eSesję</h2>
         <p class="section-sub">
-          Wygeneruj gotowy wpis i wklej go do pliku <code>sources.json</code> na GitHubie — nowe źródło pojawi się u znajomych i na Garminie bez ponownej kompilacji.
+          Wygeneruj wpis do <code>sources.json</code> na GitHubie — nowe źródło pojawi się u znajomych i na Garminie bez ponownej kompilacji.
         </p>
         <div class="form-stack">
           <input type="text" id="newCode" placeholder="Krótki kod (np. ES-KLO lub BIP-KLO)" />
-          <input type="text" id="newName" placeholder="Pełna nazwa (np. eSesja — Miasto Kłodzko)" />
+          <input type="text" id="newName" placeholder="Pełna nazwa (np. Powiat Kłodzki / Kłodzko)" />
           <input type="url" id="newUrl" placeholder="https://klodzko.esesja.pl/" />
           <select id="newMode">
             <option value="auto">Auto-wykrywanie (eSesja / RSS / BIP)</option>
@@ -115,12 +125,12 @@
             <option value="html">Ogólny HTML</option>
           </select>
           <input type="text" id="newCommittees" placeholder="Wybrane komisje po przecinku (* = wszystkie)" value="*" />
-          <div style="display:flex; gap:8px;">
-            <button id="btnGenSource" class="btn" style="flex:1;">Generuj JSON</button>
-            <button id="btnCopySource" class="btn secondary" style="display:none;">Kopiuj</button>
+          <div class="form-row">
+            <button id="btnGenSource" class="btn flex-1">Generuj JSON</button>
+            <button id="btnCopySource" class="btn secondary hidden">Kopiuj</button>
           </div>
         </div>
-        <pre id="generatedSourceJson" class="code-box" style="display:none;"></pre>
+        <pre id="generatedSourceJson" class="code-box hidden"></pre>
       </div>
     </section>
 
@@ -129,7 +139,7 @@
       <div class="card">
         <h2 class="section-title">Gdzie wyświetlać powiadomienia?</h2>
         <p class="section-sub">
-          Osoby bez zegarka wybierają <b>Tylko telefon</b>. Właściciele <b>Garmin Forerunner 165</b> mogą całkowicie wyciszyć telefon i zostawić alerty tylko na nadgarstku.
+          Osoby bez zegarka wybierają <b>Tylko telefon</b>. Właściciele <b>Garmin Forerunner 165</b> mogą wyciszyć telefon i zostawić alerty tylko na nadgarstku.
         </p>
 
         <div class="mode-grid" id="modeGrid">
@@ -170,7 +180,7 @@
       </div>
 
       <div class="card">
-        <h2 class="section-title" style="margin-bottom:4px;">Zakres alertów na telefonie</h2>
+        <h2 class="section-title mb-1">Zakres alertów na telefonie</h2>
         <div class="toggle-row">
           <div class="toggle-label">
             <strong>Nowe wpisy BIP i eSesja</strong>
@@ -193,11 +203,11 @@
           <label class="switch"><input type="checkbox" id="optCommittees" checked /><span class="slider"></span></label>
         </div>
 
-        <div style="display:flex; gap:9px; margin-top:15px;">
-          <button id="btnSavePush" class="btn" style="flex:1;">Zapisz ustawienia</button>
+        <div class="form-row mt-3">
+          <button id="btnSavePush" class="btn flex-1">Zapisz ustawienia</button>
           <button id="btnTestPush" class="btn secondary">Test</button>
         </div>
-        <p id="pushStatus" style="font-size:12.5px; color:var(--muted); margin:11px 0 0; line-height:1.45;"></p>
+        <p id="pushStatus" class="push-status"></p>
       </div>
     </section>
   </main>
@@ -217,7 +227,7 @@
       </button>
       <button data-tab="sources">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
-        <span>Źródła</span>
+        <span>Jednostki</span>
       </button>
       <button data-tab="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
