@@ -511,14 +511,15 @@ main {
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  gap: 6px;
 }
 
 .nav-inner button {
   position: relative;
-  min-height: 60px;
+  min-height: 62px;
+  padding: 6px 4px;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
   color: #cbd5e1;
   display: flex;
@@ -526,9 +527,23 @@ main {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  font-size: 12px;
-  font-weight: 700;
   cursor: pointer;
+}
+
+.nav-inner button svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.nav-inner button span:not(.nav-badge) {
+  font-size: 14px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #e2e8f0;
+  white-space: nowrap;
 }
 
 .nav-inner button.active {
@@ -536,18 +551,22 @@ main {
   background: var(--accent);
 }
 
+.nav-inner button.active span:not(.nav-badge) {
+  color: #ffffff;
+}
+
 .nav-badge {
   position: absolute;
   top: 4px;
-  right: calc(50% - 26px);
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
+  right: calc(50% - 24px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   border-radius: 999px;
   background: #ffffff;
   color: var(--navy);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 900;
   display: none;
   align-items: center;
   justify-content: center;
