@@ -319,12 +319,10 @@ input:focus, select:focus {
 
 .chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 7px;
-  overflow-x: auto;
   padding: 2px 0 4px;
-  scrollbar-width: none;
 }
-.chips::-webkit-scrollbar { display: none; }
 
 .chip {
   flex: 0 0 auto;
