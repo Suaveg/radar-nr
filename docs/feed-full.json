@@ -1,6 +1,6 @@
 {
-  "ts": 1797934856,
-  "updated_label": "22.12.2026 11:21",
+  "ts": 1797935299,
+  "updated_label": "22.12.2026 11:29",
   "sources": [
     {
       "code": "ES-MNR",
@@ -40,6 +40,13 @@
     }
   ],
   "items": [
+    {
+      "id": "4e095d1a370f11",
+      "s": "BIP-GNR",
+      "d": "22.12 11:29",
+      "t": "Informacja o posiedzeniu Komisji Skarg, Wniosków i Petycji w dniu 30 grudnia 2026 r. w sali remizy Ochotniczej Straży Pożarnej w Bożkowie, 57-441 Bożków 89G",
+      "u": "https://bip.gmina.nowaruda.pl/artykul/informacja-o-posiedzeniu-komisji-skarg-wnioskow-i-petycji-w-dniu-30-grudnia-2026-r-w-sali-remizy-ochotniczej-strazy-pozarnej-w-bozkowie-57-441-bozkow-89g"
+    },
     {
       "id": "f04aede1d63c4e",
       "s": "BIP-PKL",
@@ -396,6 +403,16 @@
       "d": "30.12 08:50",
       "t": "Komisja Rozwoju Gospodarczego",
       "u": "https://bip.gmina.nowaruda.pl/attachments/20351/download/informacja",
+      "ocr": false
+    },
+    {
+      "id": "f727028f670a20",
+      "s": "BIP-GNR",
+      "k": "K",
+      "at": 1798626600,
+      "d": "30.12 11:30",
+      "t": "Informacja o posiedzeniu Komisji Skarg, Wniosków i Petycji w dniu 30 grudnia 2026 r. w sa…",
+      "u": "https://bip.gmina.nowaruda.pl/attachments/20361/download/informacja",
       "ocr": false
     }
   ]
