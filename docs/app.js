@@ -1,12 +1,17 @@
 // =============================================================================
-// KONFIGURACJA PO WDROŻENIU (uzupełnij po uruchomieniu generate_vapid.py i Cloudflare Worker)
+// KONFIGURACJA APLIKACJI
 // =============================================================================
+const APP_VERSION = "0.18 beta";
+const FEEDBACK_URL = "";   // opcjonalnie link do formularza Google lub strony FB (ma pierwszeństwo)
+const FEEDBACK_EMAIL = ""; // opcjonalnie e-mail do zgłoszeń (użyty, gdy FEEDBACK_URL jest puste)
+
 const PUSH_WORKER_URL = "https://radar-nr-test.suaveg12.workers.dev";
 const VAPID_PUBLIC_KEY = ""; // klucz publiczny z python generate_vapid.py
 
 const STORAGE_KEY = "radar_nr_prefs_v2";
 const THEME_KEY = "radar_nr_theme_v1";
 const SEEN_IDS_KEY = "radar_nr_seen_ids_v1";
+const INSTALL_DISMISS_KEY = "radar_nr_install_dismissed_v1";
 
 const MONTHS_SHORT = ["STY", "LUT", "MAR", "KWI", "MAJ", "CZE", "LIP", "SIE", "WRZ", "PAŹ", "LIS", "GRU"];
 
@@ -20,6 +25,8 @@ const JST_GROUPS = [
 
 let feedData = { ts: 0, updated_label: "", sources: [], items: [], events: [] };
 let activeJstFilter = "ALL";
+let currentTab = "entries";
+let lastMainTab = "entries";
 let deferredInstallPrompt = null;
 let toastTimer = null;
 
@@ -60,8 +67,89 @@ let prefs = loadPrefs();
 let prevSeenIds = loadSeenIds();
 
 // =============================================================================
-// WYKRYWANIE ŚRODOWISKA (DESKTOP BROWSER / MOBILE BROWSER / MOBILE APP)
+// WYKRYWANIE ŚRODOWISKA I BANER INSTALACYJNY
 // =============================================================================
+function isInstallDismissed() {
+  try {
+    return sessionStorage.getItem(INSTALL_DISMISS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function getInstallContext() {
+  const ua = navigator.userAgent || "";
+  const isInApp = /FBAN|FBAV|FB_IAB|Messenger|Instagram|WhatsApp|Line\/|MicroMessenger|wv\)/i.test(ua);
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  return { isInApp, isIOS };
+}
+
+function updateInstallBanner() {
+  const banner = document.getElementById("installBanner");
+  const titleEl = document.getElementById("installTitle");
+  const subEl = document.getElementById("installSub");
+  const btnEl = document.getElementById("btnInstall");
+  const helpEl = document.getElementById("installHelp");
+  if (!banner) return;
+
+  const surface = document.documentElement.getAttribute("data-surface") || "desktop-browser";
+  const infoInstallBtn = document.getElementById("btnInfoInstall");
+
+  if (infoInstallBtn) {
+    infoInstallBtn.classList.toggle("hidden", surface === "mobile-app");
+  }
+
+  if (surface === "mobile-app" || isInstallDismissed()) {
+    banner.classList.add("hidden");
+    return;
+  }
+
+  if (!titleEl || !subEl || !btnEl || !helpEl) {
+    banner.classList.toggle("hidden", !deferredInstallPrompt);
+    return;
+  }
+
+  const { isInApp, isIOS } = getInstallContext();
+
+  if (surface === "desktop-browser") {
+    if (!deferredInstallPrompt) {
+      banner.classList.add("hidden");
+      return;
+    }
+    titleEl.textContent = "Zainstaluj Radar na komputerze";
+    subEl.textContent = "Osobne okno i szybki dostęp z pulpitu.";
+    btnEl.textContent = "Instaluj";
+    helpEl.classList.add("hidden");
+    banner.classList.remove("hidden");
+    return;
+  }
+
+  if (isInApp) {
+    titleEl.textContent = "Otwórz w przeglądarce, aby zainstalować";
+    subEl.textContent = "Okno komunikatora zwykle blokuje instalację aplikacji.";
+    btnEl.textContent = "Instrukcja";
+    helpEl.textContent = "Kliknij menu ⋮ (lub ikonę kompasu / Udostępnij) i wybierz „Otwórz w Chrome” albo „Otwórz w Safari”.";
+    helpEl.classList.remove("hidden");
+  } else if (deferredInstallPrompt) {
+    titleEl.textContent = "Zainstaluj Radar na telefonie";
+    subEl.textContent = "Ikona na ekranie głównym — działa jak zwykła aplikacja.";
+    btnEl.textContent = "Instaluj";
+    helpEl.classList.add("hidden");
+  } else if (isIOS) {
+    titleEl.textContent = "Dodaj Radar na ekran główny";
+    subEl.textContent = "W Safari zrobisz to w dwóch kliknięciach.";
+    btnEl.textContent = "Instrukcja";
+    helpEl.textContent = "Kliknij ikonę Udostępnij (kwadrat ze strzałką w górę) → „Do ekranu początkowego” → „Dodaj”.";
+  } else {
+    titleEl.textContent = "Zainstaluj Radar na telefonie";
+    subEl.textContent = "Ikona na ekranie głównym — wygodny dostęp bez wpisywania adresu.";
+    btnEl.textContent = "Instrukcja";
+    helpEl.textContent = "Otwórz menu ⋮ w przeglądarce → „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.";
+  }
+
+  banner.classList.remove("hidden");
+}
+
 function detectSurface() {
   const isStandalone =
     (window.matchMedia &&
@@ -85,12 +173,7 @@ function detectSurface() {
   }
 
   document.documentElement.setAttribute("data-surface", surface);
-
-  const banner = document.getElementById("installBanner");
-  if (banner && surface === "mobile-app") {
-    banner.classList.add("hidden");
-  }
-
+  updateInstallBanner();
   return surface;
 }
 
@@ -105,7 +188,7 @@ function applyTheme(theme) {
   if (sun) sun.style.display = isLight ? "none" : "block";
   if (moon) moon.style.display = isLight ? "block" : "none";
   const meta = document.getElementById("metaThemeColor");
-  if (meta) meta.setAttribute("content", isLight ? "#f3f4f6" : "#0d0f12");
+  if (meta) meta.setAttribute("content", isLight ? "#0e243d" : "#07111c");
   localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
 }
 
@@ -119,7 +202,7 @@ function initTheme() {
   }
 }
 
-document.getElementById("btnTheme").addEventListener("click", () => {
+document.getElementById("btnTheme")?.addEventListener("click", () => {
   const current = document.documentElement.getAttribute("data-theme") || "dark";
   applyTheme(current === "dark" ? "light" : "dark");
 });
@@ -129,6 +212,7 @@ document.getElementById("btnTheme").addEventListener("click", () => {
 // =============================================================================
 function showToast(msg) {
   const el = document.getElementById("toast");
+  if (!el) return;
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toastTimer);
@@ -197,36 +281,43 @@ function parseEventDateParts(ev) {
   return { day, month, time };
 }
 
-function parseEventTimestampFromText(text) {
+function parseEventDateFromText(text) {
   const m = String(text || "").match(/\b(\d{1,2})\.(\d{1,2})\.(\d{4})(?!\d)/);
   if (!m) return null;
   const day = Number(m[1]);
-  const month = Number(m[2]) - 1;
+  const monthIdx = Number(m[2]) - 1;
   const year = Number(m[3]);
-  const dt = new Date(year, month, day, 8, 0, 0);
+  const dt = new Date(year, monthIdx, day, 8, 0, 0);
+  if (dt.getFullYear() !== year || dt.getMonth() !== monthIdx || dt.getDate() !== day) {
+    return null;
+  }
   const ts = Math.floor(dt.getTime() / 1000);
-  return Number.isFinite(ts) ? ts : null;
+  if (!Number.isFinite(ts)) return null;
+  const dateLabel = `${String(day).padStart(2, "0")}.${String(monthIdx + 1).padStart(2, "0")}.${year}`;
+  return { ts, dateLabel };
 }
 
 function getUpcomingEvents() {
   const now = Math.floor(Date.now() / 1000) - 3600;
   const rawEvents = (feedData.events || []).filter((e) => e.at > now && isSourceSelected(e.s));
   const seenKeys = new Set(rawEvents.map((e) => `${(e.s || "").toUpperCase()}|${e.at}|${e.t}`));
+  const rawUrls = new Set(rawEvents.map((e) => e.u).filter(Boolean));
 
   const fallbackEvents = (feedData.items || [])
     .filter((it) => isSourceSelected(it.s) && /sesj|komisj/i.test(it.t || ""))
     .map((it) => {
-      const ts = parseEventTimestampFromText(it.t) || parseEventTimestampFromText(it.d);
-      if (!ts || ts <= now) return null;
+      const parsed = parseEventDateFromText(it.t);
+      if (!parsed || parsed.ts <= now) return null;
+      if (it.u && rawUrls.has(it.u)) return null;
       const isSession = /\bsesj/i.test(it.t || "");
       return {
         id: `item-${it.id}`,
         s: it.s,
         k: isSession ? "S" : "K",
         t: it.t,
-        d: it.d || "",
+        d: `${parsed.dateLabel} (termin z wpisu)`,
         u: it.u || "",
-        at: ts,
+        at: parsed.ts,
         fromFeedItem: true
       };
     })
@@ -255,13 +346,38 @@ function isSourceSelected(code) {
 }
 
 function switchTab(tabName) {
+  if (tabName !== "info") {
+    lastMainTab = tabName;
+  }
+  currentTab = tabName;
+
   document.querySelectorAll("nav.bottom-nav button").forEach((b) => {
     b.classList.toggle("active", b.dataset.tab === tabName);
   });
+
+  const infoBtn = document.getElementById("btnInfo");
+  if (infoBtn) {
+    const isInfo = tabName === "info";
+    infoBtn.classList.toggle("active", isInfo);
+    infoBtn.setAttribute("aria-pressed", String(isInfo));
+  }
+
   document.querySelectorAll(".tab-panel").forEach((p) => {
     p.classList.toggle("active", p.id === `tab-${tabName}`);
   });
+
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function getDiagnosticsText() {
+  const surface = document.documentElement.getAttribute("data-surface") || "unknown";
+  return [
+    `Wersja: ${APP_VERSION}`,
+    `Tryb: ${surface}`,
+    `Ekran: ${window.innerWidth}x${window.innerHeight}`,
+    `Aktualizacja danych: ${feedData.updated_label || "brak"}`,
+    `Przeglądarka: ${navigator.userAgent}`
+  ].join("\n");
 }
 
 async function shareItem(title, url) {
@@ -288,6 +404,7 @@ function downloadSingleIcs(ev) {
   };
   const prefix = ev.k === "S" ? "SESJA" : "KOMISJA";
   const jstLabel = getJstForCode(ev.s).label;
+  const timeNote = ev.fromFeedItem ? "\nUwaga: godzina orientacyjna — sprawdź w źródle." : "";
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -298,7 +415,7 @@ function downloadSingleIcs(ev) {
     `DTSTART:${toIcsUtc(ev.at)}`,
     `DTEND:${toIcsUtc(ev.at + 7200)}`,
     `SUMMARY:[${jstLabel}] ${prefix}: ${ev.t.replace(/,/g, " ")}`,
-    `DESCRIPTION:Jednostka: ${getSourceFullName(ev.s)}\nLink: ${ev.u || ""}`,
+    `DESCRIPTION:Jednostka: ${getSourceFullName(ev.s)}${timeNote}\nLink: ${ev.u || ""}`,
     "END:VEVENT",
     "END:VCALENDAR"
   ].join("\r\n");
@@ -306,7 +423,7 @@ function downloadSingleIcs(ev) {
   const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = `${ev.s.toLowerCase()}-${ev.id}.ics`;
+  link.download = `${(ev.s || "radar").toLowerCase()}-${ev.id}.ics`;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -320,15 +437,15 @@ async function fetchFeed(manual = false) {
   const lbl = document.getElementById("lastUpdated");
   const dot = document.getElementById("liveDot");
   const btn = document.getElementById("btnRefresh");
-  btn.classList.add("spinning");
-  lbl.textContent = "Sprawdzanie aktualizacji...";
+  btn?.classList.add("spinning");
+  if (lbl) lbl.textContent = "Sprawdzanie aktualizacji...";
 
   try {
     const res = await fetch(`./feed-full.json?t=${Date.now()}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     feedData = await res.json();
-    dot.classList.remove("offline");
-    lbl.textContent = `Aktualizacja: ${feedData.updated_label || "teraz"}`;
+    dot?.classList.remove("offline");
+    if (lbl) lbl.textContent = `Aktualizacja: ${feedData.updated_label || "teraz"}`;
     renderAll();
 
     const nextSeen = new Set(prevSeenIds);
@@ -337,12 +454,12 @@ async function fetchFeed(manual = false) {
 
     if (manual) showToast("Dane zostały zaktualizowane");
   } catch (err) {
-    dot.classList.add("offline");
-    lbl.textContent = "Tryb offline (dane z pamięci)";
+    dot?.classList.add("offline");
+    if (lbl) lbl.textContent = "Tryb offline (dane z pamięci)";
     console.error(err);
     if (manual) showToast("Brak połączenia z siecią");
   } finally {
-    setTimeout(() => btn.classList.remove("spinning"), 350);
+    setTimeout(() => btn?.classList.remove("spinning"), 350);
   }
 }
 
@@ -352,6 +469,7 @@ async function fetchFeed(manual = false) {
 function renderHeroMeeting() {
   const hero = document.getElementById("heroNextMeeting");
   const badge = document.getElementById("eventsNavBadge");
+  if (!hero || !badge) return;
   const upcoming = getUpcomingEvents();
 
   badge.textContent = String(upcoming.length);
@@ -400,10 +518,12 @@ function renderJstChips() {
 
 function renderEntries() {
   const input = document.getElementById("searchInput");
-  const q = (input.value || "").trim().toLowerCase();
-  document.getElementById("btnClearSearch").classList.toggle("visible", q.length > 0);
+  const q = ((input && input.value) || "").trim().toLowerCase();
+  document.getElementById("btnClearSearch")?.classList.toggle("visible", q.length > 0);
 
   const list = document.getElementById("entriesList");
+  if (!list) return;
+
   const items = (feedData.items || []).filter((it) => {
     if (!isSourceSelected(it.s)) return false;
     if (!itemMatchesJst(it.s, activeJstFilter)) return false;
@@ -464,6 +584,7 @@ function renderEntries() {
 
 function renderEvents() {
   const list = document.getElementById("eventsList");
+  if (!list) return;
   const events = getUpcomingEvents();
 
   if (!events.length) {
@@ -531,6 +652,7 @@ function renderEvents() {
 
 function renderSourcesSettings() {
   const box = document.getElementById("sourcesCheckboxes");
+  if (!box) return;
   const srcs = feedData.sources || [];
   if (!srcs.length) {
     box.innerHTML = `<p class="section-sub">Brak załadowanych jednostek.</p>`;
@@ -580,19 +702,65 @@ function renderSourcesSettings() {
   });
 }
 
+function renderInfoTab() {
+  const versionEl = document.getElementById("infoVersion");
+  if (versionEl) versionEl.textContent = `v${APP_VERSION}`;
+
+  const updatedEl = document.getElementById("infoDataUpdated");
+  if (updatedEl) updatedEl.textContent = feedData.updated_label || "brak danych";
+
+  const feedbackNote = document.getElementById("feedbackNote");
+  if (feedbackNote) {
+    if (FEEDBACK_URL) {
+      feedbackNote.textContent = "Przycisk otworzy zewnętrzny formularz lub profil do zgłaszania uwag.";
+    } else if (FEEDBACK_EMAIL) {
+      feedbackNote.textContent = "Przycisk przygotuje wiadomość e-mail z automatycznymi danymi o wersji i ekranie.";
+    } else {
+      feedbackNote.textContent = "Kanał kontaktu nie jest jeszcze skonfigurowany — kliknięcie skopiuje dane techniczne do schowka.";
+    }
+  }
+
+  const listEl = document.getElementById("infoSourcesList");
+  if (!listEl) return;
+  const srcs = feedData.sources || [];
+  if (!srcs.length) {
+    listEl.innerHTML = `<p class="section-sub">Lista źródeł pojawi się po pobraniu danych.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = srcs.map((s) => {
+    const jst = getJstForCode(s.code);
+    const ch = getChannelTag(s.code);
+    const url = typeof s.url === "string" && /^https?:\/\//i.test(s.url) ? s.url : "";
+    return `
+      <div class="info-source-row">
+        <div class="info-source-meta">
+          <span class="badge ${jst.badgeClass}">${escapeHtml(jst.label)}</span>
+          ${ch ? `<span class="badge channel-tag">${escapeHtml(ch)}</span>` : ""}
+        </div>
+        ${url ? `<a class="info-source-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">Otwórz ↗</a>` : ""}
+      </div>
+    `;
+  }).join("");
+}
+
 function updateModeUI() {
   document.querySelectorAll(".mode-card").forEach((card) => {
     card.classList.toggle("selected", card.dataset.mode === prefs.mode);
   });
-  document.getElementById("optEntries").checked = prefs.alertEntries;
-  document.getElementById("optSessions").checked = prefs.alertSessions;
-  document.getElementById("optCommittees").checked = prefs.alertCommittees;
+  const optEntries = document.getElementById("optEntries");
+  const optSessions = document.getElementById("optSessions");
+  const optCommittees = document.getElementById("optCommittees");
+  if (optEntries) optEntries.checked = prefs.alertEntries;
+  if (optSessions) optSessions.checked = prefs.alertSessions;
+  if (optCommittees) optCommittees.checked = prefs.alertCommittees;
 
   const hint = document.getElementById("modeHint");
+  if (!hint) return;
   const hints = {
-    phone: "<b>Tylko telefon:</b> Powiadomienia Web Push będą przychodzić bezpośrednio na ten telefon (idealny wybór dla znajomych bez zegarka Garmin).",
-    watch_only: "<b>Tylko zegarek Garmin Forerunner 165:</b> Telefon zostanie całkowicie wyciszony (subskrypcja Push usunięta). Na zegarku otwórz menu (przytrzymaj przycisk UP) i wybierz <i>Alerty: Wszystko</i> lub <i>Tylko sesje i komisje</i>.",
-    both: "<b>Telefon + zegarek:</b> Telefon dostaje powiadomienia Push z klikalnymi linkami (Garmin Connect lustrzanie pokaże je na FR 165). Aby uniknąć podwójnej wibracji, w menu zegarka ustaw <i>Alerty: Wyłączone (tylko kafelek)</i>.",
+    phone: "<b>Tylko telefon:</b> Powiadomienia Web Push będą przychodzić bezpośrednio na ten telefon.",
+    watch_only: "<b>Tylko zegarek Garmin:</b> Telefon zostanie wyciszony (subskrypcja Push usunięta). Powiadomienia obsłuży widżet na zegarku.",
+    both: "<b>Telefon + zegarek:</b> Telefon dostaje powiadomienia Push (zegarek odbierze je lustrzanie). Szczegóły konfiguracji znajdziesz w ikonie <i>i → Instrukcje</i>.",
     off: "<b>Wyłączone:</b> Zero powiadomień Push na tym telefonie. Przeglądasz aplikację wtedy, kiedy chcesz."
   };
   hint.innerHTML = hints[prefs.mode] || "";
@@ -603,15 +771,15 @@ function updateModeUI() {
 // =============================================================================
 async function syncPushSubscription() {
   const statusEl = document.getElementById("pushStatus");
-  prefs.alertEntries = document.getElementById("optEntries").checked;
-  prefs.alertSessions = document.getElementById("optSessions").checked;
-  prefs.alertCommittees = document.getElementById("optCommittees").checked;
+  prefs.alertEntries = Boolean(document.getElementById("optEntries")?.checked);
+  prefs.alertSessions = Boolean(document.getElementById("optSessions")?.checked);
+  prefs.alertCommittees = Boolean(document.getElementById("optCommittees")?.checked);
   savePrefs(prefs);
 
   const wantsPhonePush = prefs.mode === "phone" || prefs.mode === "both";
 
   if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-    statusEl.textContent = "Ta przeglądarka nie obsługuje Web Push. Na iPhonie dodaj najpierw aplikację do ekranu głównego (Safari → Udostępnij → Do ekranu początkowego).";
+    if (statusEl) statusEl.textContent = "Ta przeglądarka nie obsługuje Web Push. Na iPhonie dodaj najpierw aplikację do ekranu głównego (Safari → Udostępnij → Do ekranu początkowego).";
     showToast("Zapisano preferencje lokalnie");
     return;
   }
@@ -630,23 +798,25 @@ async function syncPushSubscription() {
         });
       } catch (e) { console.warn(e); }
     }
-    statusEl.textContent = prefs.mode === "watch_only"
-      ? "Gotowe: telefon został wyciszony. Powiadomienia obsłuży wyłącznie Twój Garmin Forerunner 165."
-      : "Gotowe: powiadomienia Push na tym telefonie są wyłączone.";
+    if (statusEl) {
+      statusEl.textContent = prefs.mode === "watch_only"
+        ? "Gotowe: telefon został wyciszony. Powiadomienia obsłuży widżet na zegarku Garmin."
+        : "Gotowe: powiadomienia Push na tym telefonie są wyłączone.";
+    }
     showToast("Ustawienia zapisane");
     return;
   }
 
   const perm = await Notification.requestPermission();
   if (perm !== "granted") {
-    statusEl.textContent = "Odmówiono zgody na powiadomienia w ustawieniach telefonu.";
+    if (statusEl) statusEl.textContent = "Odmówiono zgody na powiadomienia w ustawieniach telefonu.";
     showToast("Brak zgody na powiadomienia");
     return;
   }
 
   if (!PUSH_WORKER_URL || !VAPID_PUBLIC_KEY) {
-    statusEl.textContent = "Zapisano lokalnie. Aby włączyć powiadomienia w tle, uzupełnij VAPID_PUBLIC_KEY w docs/app.js.";
-    showToast("Zapisano (wymagany klucz VAPID)");
+    if (statusEl) statusEl.textContent = "Zapisano lokalnie. Powiadomienia Push w tle nie są jeszcze aktywne w tej wersji testowej.";
+    showToast("Zapisano lokalnie");
     return;
   }
 
@@ -678,11 +848,11 @@ async function syncPushSubscription() {
       prefs.subId = resJson.id;
       savePrefs(prefs);
     }
-    statusEl.textContent = "Gotowe! Powiadomienia Push są aktywne i zsynchronizowane z Twoimi filtrami.";
+    if (statusEl) statusEl.textContent = "Gotowe! Powiadomienia Push są aktywne i zsynchronizowane z Twoimi filtrami.";
     showToast("Powiadomienia Push aktywne!");
   } catch (err) {
     console.error(err);
-    statusEl.textContent = "Nie udało się połączyć z serwerem Push (sprawdź PUSH_WORKER_URL i klucze VAPID).";
+    if (statusEl) statusEl.textContent = "Nie udało się połączyć z serwerem powiadomień.";
     showToast("Błąd synchronizacji Push");
   }
 }
@@ -714,6 +884,7 @@ function renderAll() {
   renderEntries();
   renderEvents();
   renderSourcesSettings();
+  renderInfoTab();
   updateModeUI();
 }
 
@@ -724,7 +895,11 @@ document.querySelectorAll("nav.bottom-nav button").forEach((btn) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
 
-document.getElementById("heroNextMeeting").addEventListener("click", () => switchTab("events"));
+document.getElementById("btnInfo")?.addEventListener("click", () => {
+  switchTab(currentTab === "info" ? lastMainTab : "info");
+});
+
+document.getElementById("heroNextMeeting")?.addEventListener("click", () => switchTab("events"));
 
 document.querySelectorAll(".mode-card").forEach((card) => {
   card.addEventListener("click", () => {
@@ -733,17 +908,18 @@ document.querySelectorAll(".mode-card").forEach((card) => {
   });
 });
 
-document.getElementById("btnSavePush").addEventListener("click", syncPushSubscription);
-document.getElementById("btnTestPush").addEventListener("click", sendLocalTestNotification);
-document.getElementById("btnRefresh").addEventListener("click", () => fetchFeed(true));
+document.getElementById("btnSavePush")?.addEventListener("click", syncPushSubscription);
+document.getElementById("btnTestPush")?.addEventListener("click", sendLocalTestNotification);
+document.getElementById("btnRefresh")?.addEventListener("click", () => fetchFeed(true));
 
-document.getElementById("searchInput").addEventListener("input", renderEntries);
-document.getElementById("btnClearSearch").addEventListener("click", () => {
-  document.getElementById("searchInput").value = "";
+document.getElementById("searchInput")?.addEventListener("input", renderEntries);
+document.getElementById("btnClearSearch")?.addEventListener("click", () => {
+  const input = document.getElementById("searchInput");
+  if (input) input.value = "";
   renderEntries();
 });
 
-document.getElementById("btnCopyIcs").addEventListener("click", async () => {
+document.getElementById("btnCopyIcs")?.addEventListener("click", async () => {
   const icsUrl = new URL("./kalendarz.ics", window.location.href).href;
   try {
     await navigator.clipboard.writeText(icsUrl);
@@ -753,7 +929,7 @@ document.getElementById("btnCopyIcs").addEventListener("click", async () => {
   }
 });
 
-document.getElementById("btnToggleAllSources").addEventListener("click", () => {
+document.getElementById("btnToggleAllSources")?.addEventListener("click", () => {
   prefs.sources = [];
   savePrefs(prefs);
   activeJstFilter = "ALL";
@@ -761,12 +937,76 @@ document.getElementById("btnToggleAllSources").addEventListener("click", () => {
   showToast("Zaznaczono wszystkie jednostki");
 });
 
-document.getElementById("btnGenSource").addEventListener("click", () => {
-  const code = (document.getElementById("newCode").value || "BIP-NOWE").trim().toUpperCase();
-  const name = (document.getElementById("newName").value || code).trim();
-  const url = (document.getElementById("newUrl").value || "").trim();
-  const mode = document.getElementById("newMode").value;
-  const commRaw = (document.getElementById("newCommittees").value || "*").trim();
+document.getElementById("btnShareApp")?.addEventListener("click", () => {
+  const appUrl = window.location.origin + window.location.pathname;
+  shareItem("Radar Samorządowy — Nowa Ruda i okolice", appUrl);
+});
+
+document.getElementById("btnFeedback")?.addEventListener("click", async () => {
+  if (FEEDBACK_URL) {
+    window.open(FEEDBACK_URL, "_blank", "noopener");
+    return;
+  }
+  const diag = getDiagnosticsText();
+  if (FEEDBACK_EMAIL) {
+    const subject = encodeURIComponent(`Radar Samorządowy (${APP_VERSION}) — uwaga / błąd`);
+    const body = encodeURIComponent(`Opis uwagi / błędu:\n\n\n---\n${diag}`);
+    window.location.href = `mailto:${FEEDBACK_EMAIL}?subject=${subject}&body=${body}`;
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(diag);
+    showToast("Skopiowano dane techniczne do schowka");
+  } catch {
+    showToast("Uzupełnij FEEDBACK_URL lub FEEDBACK_EMAIL w app.js");
+  }
+});
+
+document.getElementById("btnInfoInstall")?.addEventListener("click", async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (choice && choice.outcome === "accepted") {
+      document.getElementById("installBanner")?.classList.add("hidden");
+    }
+    updateInstallBanner();
+    return;
+  }
+  const details = document.getElementById("infoInstallDetails");
+  if (details) {
+    details.open = true;
+    details.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } else {
+    showToast("Użyj menu przeglądarki → Dodaj do ekranu głównego");
+  }
+});
+
+document.getElementById("btnResetCache")?.addEventListener("click", async () => {
+  showToast("Czyszczenie pamięci aplikacji...");
+  try {
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    }
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+  } catch (err) {
+    console.warn(err);
+  }
+  const nextUrl = new URL(window.location.href);
+  nextUrl.searchParams.set("refresh", String(Date.now()));
+  window.location.replace(nextUrl.href);
+});
+
+document.getElementById("btnGenSource")?.addEventListener("click", () => {
+  const code = (document.getElementById("newCode")?.value || "BIP-NOWE").trim().toUpperCase();
+  const name = (document.getElementById("newName")?.value || code).trim();
+  const url = (document.getElementById("newUrl")?.value || "").trim();
+  const mode = document.getElementById("newMode")?.value || "bip";
+  const commRaw = (document.getElementById("newCommittees")?.value || "*").trim();
   const committees = commRaw.split(",").map((x) => x.trim()).filter(Boolean);
 
   if (!url.startsWith("http")) {
@@ -786,14 +1026,17 @@ document.getElementById("btnGenSource").addEventListener("click", () => {
     ignore: []
   };
   const pre = document.getElementById("generatedSourceJson");
-  pre.textContent = JSON.stringify(obj, null, 2);
-  pre.style.display = "block";
-  document.getElementById("btnCopySource").style.display = "inline-flex";
+  if (pre) {
+    pre.textContent = JSON.stringify(obj, null, 2);
+    pre.style.display = "block";
+  }
+  const copyBtn = document.getElementById("btnCopySource");
+  if (copyBtn) copyBtn.style.display = "inline-flex";
   showToast("Wygenerowano konfigurację JSON");
 });
 
-document.getElementById("btnCopySource").addEventListener("click", async () => {
-  const txt = document.getElementById("generatedSourceJson").textContent;
+document.getElementById("btnCopySource")?.addEventListener("click", async () => {
+  const txt = document.getElementById("generatedSourceJson")?.textContent || "";
   try {
     await navigator.clipboard.writeText(txt);
     showToast("Skopiowano blok JSON do schowka");
@@ -805,17 +1048,35 @@ document.getElementById("btnCopySource").addEventListener("click", async () => {
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
-  if (detectSurface() !== "mobile-app") {
-    document.getElementById("installBanner").classList.remove("hidden");
-  }
+  updateInstallBanner();
 });
 
-document.getElementById("btnInstall").addEventListener("click", async () => {
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
+window.addEventListener("appinstalled", () => {
   deferredInstallPrompt = null;
-  document.getElementById("installBanner").classList.add("hidden");
+  document.getElementById("installBanner")?.classList.add("hidden");
+  showToast("Aplikacja została zainstalowana!");
+});
+
+document.getElementById("btnInstall")?.addEventListener("click", async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (choice && choice.outcome === "accepted") {
+      document.getElementById("installBanner")?.classList.add("hidden");
+    } else {
+      updateInstallBanner();
+    }
+    return;
+  }
+  document.getElementById("installHelp")?.classList.toggle("hidden");
+});
+
+document.getElementById("btnDismissInstall")?.addEventListener("click", () => {
+  try {
+    sessionStorage.setItem(INSTALL_DISMISS_KEY, "1");
+  } catch {}
+  document.getElementById("installBanner")?.classList.add("hidden");
 });
 
 window.addEventListener("resize", detectSurface, { passive: true });
@@ -834,4 +1095,5 @@ if ("serviceWorker" in navigator) {
 
 detectSurface();
 initTheme();
+renderInfoTab();
 fetchFeed(false);
