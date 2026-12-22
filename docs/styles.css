@@ -49,7 +49,7 @@ body {
   color: var(--text);
   font-size: 16px;
   line-height: 1.45;
-  padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
 
 a {
@@ -113,6 +113,10 @@ a {
   flex-shrink: 0;
 }
 
+.brand-text {
+  min-width: 0;
+}
+
 .brand-text h1 {
   margin: 0;
   font-size: 20px;
@@ -162,6 +166,12 @@ a {
   cursor: pointer;
 }
 
+.circle-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
 .circle-btn svg {
   width: 21px;
   height: 21px;
@@ -189,23 +199,77 @@ main {
   display: block;
 }
 
+/* Baner instalacyjny */
 .install-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--navy);
+  color: #ffffff;
+  border: 1px solid var(--navy-2);
+  border-left: 5px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.install-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: 8px;
-  padding: 16px 18px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow);
+  gap: 10px;
+}
+
+.install-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.install-copy strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.25;
+  color: #ffffff;
 }
 
 .install-copy small {
   display: block;
-  color: var(--muted);
-  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: #d6e0ec;
+  margin-top: 2px;
+}
+
+.install-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.install-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.install-help {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #f3f6fa;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 10px 12px;
 }
 
 /* Baner najbliższego posiedzenia */
@@ -432,6 +496,10 @@ main {
   color: var(--muted);
 }
 
+:root[data-theme="dark"] .channel-tag {
+  background: rgba(169, 184, 204, 0.12);
+}
+
 .date-text {
   font-size: 13px;
   font-weight: 600;
@@ -565,7 +633,7 @@ main {
   color: var(--muted);
 }
 
-/* Ustawienia i formularze */
+/* Ustawienia, Alerty i formularze */
 .section-head {
   display: flex;
   align-items: center;
@@ -762,6 +830,10 @@ main {
   border: 1px solid var(--navy);
 }
 
+:root[data-theme="dark"] .btn.secondary {
+  border-color: var(--card-border);
+}
+
 .btn.sm {
   min-height: 38px;
   padding: 0 14px;
@@ -775,18 +847,116 @@ main {
   line-height: 1.5;
 }
 
-.app-footer {
-  margin-top: 20px;
-  padding: 14px 16px;
-  border-radius: 8px;
-  border: 1px solid var(--card-border);
-  border-left: 5px solid var(--navy);
+/* Zakładka O aplikacji (Info) */
+.info-kv {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
   background: var(--surface);
-  color: var(--muted);
+  border: 1px solid var(--card-border);
   font-size: 13.5px;
-  text-align: center;
+  margin-bottom: 14px;
 }
 
+.info-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.info-list {
+  margin: 14px 0 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.info-list li + li {
+  margin-top: 6px;
+}
+
+.info-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 14px;
+}
+
+.info-source-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+}
+
+.info-source-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.info-source-link {
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.legend-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.legend-row .badge {
+  flex-shrink: 0;
+}
+
+.info-details {
+  border-top: 1px solid var(--card-border);
+  padding: 12px 0;
+}
+
+.info-details:first-of-type {
+  border-top: none;
+  padding-top: 6px;
+}
+
+.info-details summary {
+  font-weight: 700;
+  font-size: 14.5px;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.info-details p {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Stany pomocnicze i toast */
 .empty-state {
   text-align: center;
   padding: 44px 20px;
@@ -915,139 +1085,188 @@ main {
 
 /* ==========================================================================
    TELEFONY (Chrome na telefonie oraz zainstalowana aplikacja)
-   Komputer pozostaje bez zmian
+   Komputer (> 768px) pozostaje bez zmian
    ========================================================================== */
 @media (max-width: 768px) {
   body {
-    padding-bottom: calc(138px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-header {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+  }
+
+  .header-inner {
+    gap: 8px;
+  }
+
+  .brand-wrap {
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
   }
 
   .brand-logo {
-    width: 60px;
-    height: 60px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .brand-text {
+    flex: 1;
+    min-width: 0;
   }
 
   .brand-text h1 {
-    font-size: 30px;
-    line-height: 1.12;
+    font-size: clamp(15px, 4.3vw, 18px);
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .brand-sub {
-    font-size: 20px;
+    font-size: 11px;
+    gap: 5px;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    gap: 6px;
   }
 
   .circle-btn {
-    width: 62px;
-    height: 62px;
+    width: 38px;
+    height: 38px;
   }
 
   .circle-btn svg {
-    width: 28px;
-    height: 28px;
+    width: 18px;
+    height: 18px;
+  }
+
+  main {
+    padding: 12px;
+  }
+
+  .hero-meeting {
+    padding: 14px;
+    margin-bottom: 12px;
+    gap: 8px;
   }
 
   .hero-kicker {
-    font-size: 18px;
+    font-size: 11.5px;
   }
 
   .hero-title {
-    font-size: 30px;
-    line-height: 1.24;
+    font-size: 17.5px;
+    line-height: 1.3;
   }
 
   .hero-sub {
-    font-size: 22px;
+    font-size: 13px;
   }
 
   .hero-pill {
-    font-size: 20px;
-    padding: 10px 18px;
+    font-size: 12.5px;
+    padding: 6px 12px;
   }
 
   .search-wrap input {
-    min-height: 70px;
-    font-size: 24px;
-    padding-left: 60px;
+    min-height: 48px;
+    font-size: 16px;
+    padding: 0 40px 0 44px;
   }
 
   .search-icon {
-    width: 28px;
-    height: 28px;
+    width: 18px;
+    height: 18px;
+    left: 14px;
   }
 
   .chip {
-    min-height: 60px;
-    font-size: 22px;
-    padding: 0 22px;
+    min-height: 40px;
+    padding: 0 13px;
+    font-size: 13.5px;
   }
 
   .chip-count {
-    font-size: 18px;
+    font-size: 11.5px;
+  }
+
+  .card {
+    padding: 15px;
+    margin-bottom: 12px;
+  }
+
+  .entry-top {
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
   }
 
   .badge {
-    font-size: 20px;
-    padding: 7px 14px;
+    font-size: 12px;
+    padding: 4px 9px;
   }
 
   .date-text {
-    font-size: 21px;
+    font-size: 12.5px;
+    padding-top: 2px;
   }
 
   .entry-link {
-    font-size: 30px;
-    line-height: 1.26;
-    margin-bottom: 18px;
+    font-size: 19px;
+    line-height: 1.32;
+    margin-bottom: 12px;
   }
 
   .entry-footer {
     flex-direction: column;
     align-items: stretch;
-    gap: 14px;
+    gap: 10px;
+    padding-top: 10px;
   }
 
   .inst-fullname {
-    font-size: 22px;
+    font-size: 13px;
   }
 
   .card-actions {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 12px;
+    gap: 10px;
   }
 
   .mini-btn {
-    min-height: 64px;
-    font-size: 24px;
-    padding: 0 20px;
+    min-height: 44px;
+    font-size: 14.5px;
+    padding: 0 14px;
   }
 
   .mini-btn svg {
-    width: 24px;
-    height: 24px;
+    width: 18px;
+    height: 18px;
   }
 
   .section-title {
-    font-size: 28px;
+    font-size: 17.5px;
   }
 
   .section-sub,
   .notice,
   .push-status,
   .toggle-label small {
-    font-size: 21px;
+    font-size: 14px;
     line-height: 1.4;
   }
 
   .toggle-label strong,
   .mode-card strong {
-    font-size: 24px;
-  }
-
-  .btn {
-    min-height: 60px;
-    font-size: 22px;
-    padding: 0 22px;
+    font-size: 15.5px;
   }
 
   .ics-card {
@@ -1055,17 +1274,37 @@ main {
     align-items: stretch;
   }
 
+  .ics-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
   .mode-grid {
     grid-template-columns: 1fr;
   }
 
-  .app-footer {
-    font-size: 20px;
-    padding: 18px;
+  .info-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .btn {
+    min-height: 46px;
+    font-size: 15px;
+  }
+
+  .toast {
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .nav-inner {
+    gap: 4px;
   }
 
   .nav-inner button {
-    min-height: 82px;
+    min-height: 60px;
+    padding: 5px 2px;
+    gap: 3px;
   }
 
   .nav-inner button svg {
@@ -1074,18 +1313,11 @@ main {
   }
 
   .nav-inner button span:not(.nav-badge) {
-    font-size: 20px;
-  }
-}
-
-@media (min-width: 769px) {
-  .entry-footer {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+    font-size: 13px;
   }
 
-  .card-actions {
-    display: flex;
+  .nav-badge {
+    top: 4px;
+    right: calc(50% - 22px);
   }
 }
