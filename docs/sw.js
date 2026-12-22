@@ -1,78 +1,96 @@
-const CACHE_NAME = "radar-nr-v14";
-const ASSETS = [
+const CACHE_NAME = "radar-nr-v18";
+
+const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
-  "./manifest.webmanifest",
-  "./icon-192.png"
+  "./styles.css?v=18",
+  "./app.js?v=18",
+  "./manifest.webmanifest?v=18",
+  "./icon-192.png?v=18"
 ];
-
-const CORE_NETWORK_FIRST = new Set([
-  "/",
-  "/index.html",
-  "/styles.css",
-  "/app.js",
-  "/manifest.webmanifest"
-]);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url)))
+    )
   );
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  const req = event.request;
+  if (req.method !== "GET") return;
 
-  const url = new URL(event.request.url);
+  const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  const isJson = url.pathname.endsWith(".json");
-  const isCoreFile = Array.from(CORE_NETWORK_FIRST).some((suffix) =>
-    url.pathname.endsWith(suffix)
-  );
+  const isDynamic =
+    req.mode === "navigate" ||
+    url.pathname.endsWith("/feed-full.json") ||
+    url.pathname.endsWith("/kalendarz.ics") ||
+    url.pathname.endsWith("/index.html") ||
+    url.pathname.endsWith("/");
 
-  if (isJson || isCoreFile) {
+  if (isDynamic) {
     event.respondWith(
-      fetch(event.request, { cache: "no-cache" })
+      fetch(req)
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
           return res;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() =>
+          caches.match(req).then((cached) => cached || caches.match("./index.html"))
+        )
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    caches.match(req).then((cached) => {
+      if (cached) return cached;
+      return fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      });
+    })
   );
 });
 
 self.addEventListener("push", (event) => {
   let data = {
     title: "Radar Samorządowy",
-    body: "Nowa aktualizacja BIP / eSesja",
+    body: "Pojawiła się nowa informacja w obserwowanych JST.",
     url: "./index.html"
   };
-  try {
-    if (event.data) data = Object.assign(data, event.data.json());
-  } catch (e) {
-    if (event.data) data.body = event.data.text();
+
+  if (event.data) {
+    try {
+      data = Object.assign(data, event.data.json());
+    } catch {
+      data.body = event.data.text() || data.body;
+    }
   }
 
   event.waitUntil(
@@ -80,8 +98,6 @@ self.addEventListener("push", (event) => {
       body: data.body,
       icon: "./icon-192.png",
       badge: "./badge-72.png",
-      tag: data.tag || "radar-nr",
-      renotify: true,
       data: { url: data.url || "./index.html" }
     })
   );
@@ -89,15 +105,19 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const rawUrl = (event.notification.data && event.notification.data.url) || "./index.html";
-  const targetUrl = new URL(rawUrl, self.location.origin).href;
+  const targetUrl = (event.notification.data && event.notification.data.url) || "./index.html";
 
   event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
-      for (const client of windowClients) {
-        if (client.url === targetUrl && "focus" in client) return client.focus();
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientsList) => {
+      for (const client of clientsList) {
+        if ("focus" in client && client.url.includes(self.location.origin)) {
+          if (targetUrl.startsWith("http") && !targetUrl.startsWith(self.location.origin)) {
+            return self.clients.openWindow(targetUrl);
+          }
+          return client.focus();
+        }
       }
-      if (clients.openWindow) return clients.openWindow(targetUrl);
+      return self.clients.openWindow(targetUrl);
     })
   );
 });
