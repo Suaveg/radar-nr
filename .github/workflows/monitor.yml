@@ -13,10 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Instalacja Tesseract OCR (PL) i antiword
+      - name: Instalacja Tesseract OCR (PL), antiword i Xvfb (przeglądarka dla eSesji)
         run: |
           sudo apt-get update
-          sudo apt-get install -y tesseract-ocr tesseract-ocr-pol antiword
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-pol antiword xvfb
 
       - uses: actions/setup-python@v5
         with:
