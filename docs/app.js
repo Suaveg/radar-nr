@@ -1,7 +1,7 @@
 // =============================================================================
 // KONFIGURACJA PO WDROŻENIU (uzupełnij po uruchomieniu generate_vapid.py i Cloudflare Worker)
 // =============================================================================
-const PUSH_WORKER_URL = ""; // np. "https://radar-nr-push.twoj-login.workers.dev"
+const PUSH_WORKER_URL = "https://radar-nr-test.suaveg12.workers.dev";
 const VAPID_PUBLIC_KEY = ""; // klucz publiczny z python generate_vapid.py
 
 const STORAGE_KEY = "radar_nr_prefs_v2";
@@ -10,14 +10,22 @@ const SEEN_IDS_KEY = "radar_nr_seen_ids_v1";
 
 const MONTHS_SHORT = ["STY", "LUT", "MAR", "KWI", "MAJ", "CZE", "LIP", "SIE", "WRZ", "PAŹ", "LIS", "GRU"];
 
+const JST_GROUPS = [
+  { id: "ALL", label: "Wszystkie", codes: null, badgeClass: "c-amber" },
+  { id: "MNR", label: "Miasto Nowa Ruda", codes: ["ES-MNR", "BIP-MNR"], badgeClass: "c-crimson" },
+  { id: "GNR", label: "Gm. Nowa Ruda", codes: ["ES-GNR", "BIP-GNR"], badgeClass: "c-emerald" },
+  { id: "RAD", label: "Radków", codes: ["BIP-RAD"], badgeClass: "c-violet" },
+  { id: "PKL", label: "Pow. Kłodzki", codes: ["BIP-PKL"], badgeClass: "c-sky" },
+];
+
 let feedData = { ts: 0, updated_label: "", sources: [], items: [], events: [] };
-let activeSourceFilter = "ALL";
+let activeJstFilter = "ALL";
 let deferredInstallPrompt = null;
 let toastTimer = null;
 
 const defaultPrefs = {
   mode: "phone", // "phone" | "watch_only" | "both" | "off"
-  sources: [],   // puste = wszystkie instytucje
+  sources: [],   // puste = wszystkie jednostki
   alertEntries: true,
   alertSessions: true,
   alertCommittees: true,
@@ -57,8 +65,10 @@ let prevSeenIds = loadSeenIds();
 function applyTheme(theme) {
   const isLight = theme === "light";
   document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
-  document.getElementById("iconSun").style.display = isLight ? "none" : "block";
-  document.getElementById("iconMoon").style.display = isLight ? "block" : "none";
+  const sun = document.getElementById("iconSun");
+  const moon = document.getElementById("iconMoon");
+  if (sun) sun.style.display = isLight ? "none" : "block";
+  if (moon) moon.style.display = isLight ? "block" : "none";
   const meta = document.getElementById("metaThemeColor");
   if (meta) meta.setAttribute("content", isLight ? "#f4f6fa" : "#0b0e14");
   localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
@@ -98,22 +108,39 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-function getSourceColorClass(code) {
+function getJstForCode(code) {
   const c = (code || "").toUpperCase();
-  if (c.includes("ES-MNR")) return "c-crimson";
-  if (c.includes("BIP-MNR")) return "c-amber";
-  if (c.includes("GNR")) return "c-emerald";
-  if (c.includes("RAD")) return "c-violet";
-  if (c.includes("PKL")) return "c-sky";
-  const palette = ["c-amber", "c-sky", "c-emerald", "c-violet", "c-crimson"];
-  let h = 0;
-  for (let i = 0; i < c.length; i++) h = (h * 31 + c.charCodeAt(i)) % palette.length;
-  return palette[h];
+  const found = JST_GROUPS.find((g) => g.codes && g.codes.includes(c));
+  if (found) return found;
+  if (c.includes("MNR")) return JST_GROUPS[1];
+  if (c.includes("GNR")) return JST_GROUPS[2];
+  if (c.includes("RAD")) return JST_GROUPS[3];
+  if (c.includes("PKL")) return JST_GROUPS[4];
+  return { id: c || "OTHER", label: c || "Jednostka", codes: [c], badgeClass: "c-amber" };
+}
+
+function getSourceColorClass(code) {
+  return getJstForCode(code).badgeClass;
+}
+
+function getChannelTag(code) {
+  const c = (code || "").toUpperCase();
+  if (c.startsWith("ES-")) return "eSesja";
+  if (c.startsWith("BIP-")) return "BIP";
+  return c;
 }
 
 function getSourceFullName(code) {
-  const found = (feedData.sources || []).find((s) => s.code === code);
-  return found ? found.name : code;
+  const jst = getJstForCode(code);
+  const ch = getChannelTag(code);
+  return ch ? `${jst.label} • ${ch}` : jst.label;
+}
+
+function itemMatchesJst(code, jstId) {
+  if (!jstId || jstId === "ALL") return true;
+  const group = JST_GROUPS.find((g) => g.id === jstId);
+  if (!group || !group.codes) return true;
+  return group.codes.includes((code || "").toUpperCase());
 }
 
 function formatCountdown(unixTs) {
@@ -181,6 +208,7 @@ function downloadSingleIcs(ev) {
     return d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
   };
   const prefix = ev.k === "S" ? "SESJA" : "KOMISJA";
+  const jstLabel = getJstForCode(ev.s).label;
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -190,8 +218,8 @@ function downloadSingleIcs(ev) {
     `DTSTAMP:${toIcsUtc(Math.floor(Date.now() / 1000))}`,
     `DTSTART:${toIcsUtc(ev.at)}`,
     `DTEND:${toIcsUtc(ev.at + 7200)}`,
-    `SUMMARY:[${ev.s}] ${prefix}: ${ev.t.replace(/,/g, " ")}`,
-    `DESCRIPTION:Źródło: ${getSourceFullName(ev.s)}\nLink: ${ev.u || ""}`,
+    `SUMMARY:[${jstLabel}] ${prefix}: ${ev.t.replace(/,/g, " ")}`,
+    `DESCRIPTION:Jednostka: ${getSourceFullName(ev.s)}\nLink: ${ev.u || ""}`,
     "END:VEVENT",
     "END:VCALENDAR"
   ].join("\r\n");
@@ -224,7 +252,6 @@ async function fetchFeed(manual = false) {
     lbl.textContent = `Aktualizacja: ${feedData.updated_label || "teraz"}`;
     renderAll();
 
-    // Zapisz obejrzane ID po chwili, by użytkownik zdążył zobaczyć odznakę "NOWE"
     const nextSeen = new Set(prevSeenIds);
     (feedData.items || []).forEach((it) => nextSeen.add(it.id));
     saveSeenIds(nextSeen);
@@ -259,39 +286,35 @@ function renderHeroMeeting() {
 
   const nextEv = upcoming[0];
   const isSes = nextEv.k === "S";
-  document.getElementById("heroKicker").textContent = `${isSes ? "NAJBLIŻSZA SESJA" : "NAJBLIŻSZA KOMISJA"} • ${nextEv.s}`;
+  const jstLabel = getJstForCode(nextEv.s).label;
+  document.getElementById("heroKicker").textContent = `${isSes ? "NAJBLIŻSZA SESJA" : "NAJBLIŻSZA KOMISJA"} • ${jstLabel}`;
   document.getElementById("heroTitle").textContent = nextEv.t;
   document.getElementById("heroSub").textContent = `${nextEv.d} • ${getSourceFullName(nextEv.s)}`;
   document.getElementById("heroCountdown").textContent = formatCountdown(nextEv.at);
   hero.classList.remove("hidden");
 }
 
-function renderSourceChips() {
-  const wrap = document.getElementById("sourceChips");
+function renderJstChips() {
+  const wrap = document.getElementById("jstChips");
+  if (!wrap) return;
   const visibleItems = (feedData.items || []).filter((it) => isSourceSelected(it.s));
-  const counts = {};
-  visibleItems.forEach((it) => { counts[it.s] = (counts[it.s] || 0) + 1; });
 
-  const allBtn = `
-    <button class="chip ${activeSourceFilter === "ALL" ? "active" : ""}" data-code="ALL">
-      Wszystkie <span class="chip-count">${visibleItems.length}</span>
-    </button>
-  `;
-
-  const srcBtns = (feedData.sources || [])
-    .filter((s) => isSourceSelected(s.code))
-    .map((s) => `
-      <button class="chip ${activeSourceFilter === s.code ? "active" : ""}" data-code="${escapeHtml(s.code)}">
-        ${escapeHtml(s.code)} <span class="chip-count">${counts[s.code] || 0}</span>
+  wrap.innerHTML = JST_GROUPS.map((g) => {
+    const count = g.codes
+      ? visibleItems.filter((it) => g.codes.includes((it.s || "").toUpperCase())).length
+      : visibleItems.length;
+    const isActive = activeJstFilter === g.id;
+    return `
+      <button type="button" class="chip ${isActive ? "active" : ""}" data-jst="${escapeHtml(g.id)}" role="tab" aria-selected="${isActive}">
+        ${escapeHtml(g.label)} <span class="chip-count">${count}</span>
       </button>
-    `)
-    .join("");
+    `;
+  }).join("");
 
-  wrap.innerHTML = allBtn + srcBtns;
   wrap.querySelectorAll(".chip").forEach((btn) => {
     btn.addEventListener("click", () => {
-      activeSourceFilter = btn.dataset.code;
-      renderSourceChips();
+      activeJstFilter = btn.dataset.jst;
+      renderJstChips();
       renderEntries();
     });
   });
@@ -305,7 +328,7 @@ function renderEntries() {
   const list = document.getElementById("entriesList");
   const items = (feedData.items || []).filter((it) => {
     if (!isSourceSelected(it.s)) return false;
-    if (activeSourceFilter !== "ALL" && it.s !== activeSourceFilter) return false;
+    if (!itemMatchesJst(it.s, activeJstFilter)) return false;
     if (q && !`${it.t} ${it.s} ${getSourceFullName(it.s)}`.toLowerCase().includes(q)) return false;
     return true;
   });
@@ -322,12 +345,14 @@ function renderEntries() {
 
   list.innerHTML = items.map((it, idx) => {
     const isNew = prevSeenIds.size > 0 && !prevSeenIds.has(it.id);
-    const colClass = getSourceColorClass(it.s);
+    const jst = getJstForCode(it.s);
+    const ch = getChannelTag(it.s);
     return `
       <article class="card entry-card ${isNew ? "is-new" : ""}">
         <div class="entry-top">
           <div class="pill-group">
-            <span class="badge ${colClass}">${escapeHtml(it.s)}</span>
+            <span class="badge ${jst.badgeClass}">${escapeHtml(jst.label)}</span>
+            ${ch ? `<span class="badge channel-tag">${escapeHtml(ch)}</span>` : ""}
             ${isNew ? `<span class="badge new-tag">NOWE</span>` : ""}
           </div>
           <span class="date-text">${escapeHtml(it.d)}</span>
@@ -336,9 +361,9 @@ function renderEntries() {
           ${escapeHtml(it.t)}
         </a>
         <div class="entry-footer">
-          <span class="inst-fullname">${escapeHtml(getSourceFullName(it.s))}</span>
+          <span class="inst-fullname">${escapeHtml(jst.label)}</span>
           <div class="card-actions">
-            <button class="mini-btn btn-share-item" data-idx="${idx}" title="Udostępnij">
+            <button type="button" class="mini-btn btn-share-item" data-idx="${idx}" title="Udostępnij">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
               Udostępnij
             </button>
@@ -354,7 +379,7 @@ function renderEntries() {
   list.querySelectorAll(".btn-share-item").forEach((btn) => {
     btn.addEventListener("click", () => {
       const it = items[Number(btn.dataset.idx)];
-      if (it) shareItem(`[${it.s}] ${it.t}`, it.u || window.location.href);
+      if (it) shareItem(`[${getJstForCode(it.s).label}] ${it.t}`, it.u || window.location.href);
     });
   });
 }
@@ -368,7 +393,7 @@ function renderEvents() {
     list.innerHTML = `
       <div class="empty-state">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <p>Brak wykrytych nadchodzących sesji i posiedzeń komisji dla wybranych instytucji.</p>
+        <p>Brak wykrytych nadchodzących sesji i posiedzeń komisji dla wybranych jednostek.</p>
       </div>
     `;
     return;
@@ -377,9 +402,10 @@ function renderEvents() {
   list.innerHTML = events.map((ev, idx) => {
     const isSession = ev.k === "S";
     const dp = parseEventDateParts(ev);
+    const jst = getJstForCode(ev.s);
     const kindBadge = isSession
-      ? `<span class="badge c-amber">SESJA • ${escapeHtml(ev.s)}</span>`
-      : `<span class="badge c-sky">KOMISJA • ${escapeHtml(ev.s)}</span>`;
+      ? `<span class="badge c-amber">SESJA • ${escapeHtml(jst.label)}</span>`
+      : `<span class="badge c-sky">KOMISJA • ${escapeHtml(jst.label)}</span>`;
     const ocrBadge = ev.ocr
       ? `<span class="badge c-crimson" title="Data odczytana ze skanu PDF (OCR)">~OCR</span>`
       : "";
@@ -395,11 +421,11 @@ function renderEvents() {
           <div class="pill-group">${kindBadge}${ocrBadge}</div>
           <a class="entry-link" href="${escapeHtml(ev.u || "#")}" target="_blank" rel="noopener">${escapeHtml(ev.t)}</a>
           <div class="countdown-pill">⏱ ${formatCountdown(ev.at)}</div>
-          <div class="entry-footer" style="margin-top:auto;">
+          <div class="entry-footer mt-auto">
             <span class="inst-fullname">${escapeHtml(getSourceFullName(ev.s))}</span>
             <div class="card-actions">
-              <button class="mini-btn btn-dl-ics" data-idx="${idx}" title="Dodaj do kalendarza">+ Kalendarz</button>
-              <button class="mini-btn btn-share-ev" data-idx="${idx}" title="Udostępnij">
+              <button type="button" class="mini-btn btn-dl-ics" data-idx="${idx}" title="Dodaj do kalendarza">+ Kalendarz</button>
+              <button type="button" class="mini-btn btn-share-ev" data-idx="${idx}" title="Udostępnij">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
               </button>
             </div>
@@ -419,7 +445,7 @@ function renderEvents() {
   list.querySelectorAll(".btn-share-ev").forEach((btn) => {
     btn.addEventListener("click", () => {
       const ev = events[Number(btn.dataset.idx)];
-      if (ev) shareItem(`${ev.d} — [${ev.s}] ${ev.t}`, ev.u || window.location.href);
+      if (ev) shareItem(`${ev.d} — [${getJstForCode(ev.s).label}] ${ev.t}`, ev.u || window.location.href);
     });
   });
 }
@@ -428,36 +454,48 @@ function renderSourcesSettings() {
   const box = document.getElementById("sourcesCheckboxes");
   const srcs = feedData.sources || [];
   if (!srcs.length) {
-    box.innerHTML = `<p class="section-sub">Brak załadowanych instytucji.</p>`;
+    box.innerHTML = `<p class="section-sub">Brak załadowanych jednostek.</p>`;
     return;
   }
 
-  box.innerHTML = srcs.map((s) => {
-    const checked = isSourceSelected(s.code) ? "checked" : "";
-    const colClass = getSourceColorClass(s.code);
+  // Grupujemy źródła po JST, żeby nie wyświetlać osobnych przełączników dla pustych portali
+  const grouped = JST_GROUPS.filter((g) => g.codes).map((g) => {
+    const matching = srcs.filter((s) => g.codes.includes((s.code || "").toUpperCase()));
+    return { group: g, sources: matching };
+  }).filter((entry) => entry.sources.length > 0);
+
+  box.innerHTML = grouped.map(({ group, sources }) => {
+    const codes = sources.map((s) => s.code);
+    const allChecked = codes.every((c) => isSourceSelected(c));
     return `
       <div class="toggle-row">
         <div class="toggle-label">
-          <span class="badge ${colClass}" style="margin-bottom:4px;">${escapeHtml(s.code)}</span>
-          <strong>${escapeHtml(s.name)}</strong>
-          <small>${escapeHtml(s.url)}</small>
+          <span class="badge ${group.badgeClass} mb-1">${escapeHtml(group.label)}</span>
+          <strong>${escapeHtml(group.label)}</strong>
+          <small>${escapeHtml(sources.map((s) => getChannelTag(s.code)).join(" + "))}</small>
         </div>
         <label class="switch">
-          <input type="checkbox" class="src-check" value="${escapeHtml(s.code)}" ${checked} />
+          <input type="checkbox" class="jst-check" data-codes="${escapeHtml(codes.join(","))}" ${allChecked ? "checked" : ""} />
           <span class="slider"></span>
         </label>
       </div>
     `;
   }).join("");
 
-  box.querySelectorAll(".src-check").forEach((chk) => {
+  box.querySelectorAll(".jst-check").forEach((chk) => {
     chk.addEventListener("change", () => {
-      const checkedCodes = Array.from(box.querySelectorAll(".src-check:checked")).map((el) => el.value);
-      prefs.sources = checkedCodes.length === srcs.length ? [] : checkedCodes;
+      const allCodes = srcs.map((s) => s.code);
+      const selected = new Set(prefs.sources.length === 0 ? allCodes : prefs.sources);
+      const groupCodes = (chk.dataset.codes || "").split(",").filter(Boolean);
+      groupCodes.forEach((c) => {
+        if (chk.checked) selected.add(c);
+        else selected.delete(c);
+      });
+      prefs.sources = selected.size === allCodes.length ? [] : Array.from(selected);
       savePrefs(prefs);
-      activeSourceFilter = "ALL";
+      activeJstFilter = "ALL";
       renderHeroMeeting();
-      renderSourceChips();
+      renderJstChips();
       renderEntries();
       renderEvents();
     });
@@ -529,8 +567,8 @@ async function syncPushSubscription() {
   }
 
   if (!PUSH_WORKER_URL || !VAPID_PUBLIC_KEY) {
-    statusEl.textContent = "Zapisano lokalnie. Aby włączyć powiadomienia w tle, uzupełnij PUSH_WORKER_URL i VAPID_PUBLIC_KEY w docs/app.js (instrukcja w README.md).";
-    showToast("Zapisano (wymagana konfiguracja VAPID)");
+    statusEl.textContent = "Zapisano lokalnie. Aby włączyć powiadomienia w tle, uzupełnij VAPID_PUBLIC_KEY w docs/app.js.";
+    showToast("Zapisano (wymagany klucz VAPID)");
     return;
   }
 
@@ -593,7 +631,7 @@ async function sendLocalTestNotification() {
 
 function renderAll() {
   renderHeroMeeting();
-  renderSourceChips();
+  renderJstChips();
   renderEntries();
   renderEvents();
   renderSourcesSettings();
@@ -639,9 +677,9 @@ document.getElementById("btnCopyIcs").addEventListener("click", async () => {
 document.getElementById("btnToggleAllSources").addEventListener("click", () => {
   prefs.sources = [];
   savePrefs(prefs);
-  activeSourceFilter = "ALL";
+  activeJstFilter = "ALL";
   renderAll();
-  showToast("Zaznaczono wszystkie instytucje");
+  showToast("Zaznaczono wszystkie jednostki");
 });
 
 document.getElementById("btnGenSource").addEventListener("click", () => {
