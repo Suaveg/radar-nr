@@ -1,0 +1,102 @@
+[
+  {
+    "code": "ES-MNR",
+    "name": "eSesja — Miasto Nowa Ruda",
+    "url": "https://nowaruda.esesja.pl/",
+    "mode": "esesja",
+    "enabled": true,
+    "calendar": {
+      "sessions": true,
+      "committees": [
+        "*"
+      ]
+    },
+    "extract_pdf_dates": true,
+    "keywords": [],
+    "ignore": []
+  },
+  {
+    "code": "ES-GNR",
+    "name": "eSesja — Gmina Nowa Ruda",
+    "url": "https://gminanowaruda.esesja.pl/",
+    "mode": "esesja",
+    "enabled": true,
+    "calendar": {
+      "sessions": true,
+      "committees": [
+        "*"
+      ]
+    },
+    "extract_pdf_dates": true,
+    "keywords": [],
+    "ignore": []
+  },
+  {
+    "code": "BIP-MNR",
+    "name": "BIP — Miasto Nowa Ruda",
+    "url": "https://nowaruda.biuletyn.net/?bip=1&cid=19&bsc=N",
+    "mode": "biuletyn_net",
+    "enabled": true,
+    "calendar": {
+      "sessions": true,
+      "committees": [
+        "*"
+      ]
+    },
+    "extract_pdf_dates": true,
+    "keywords": [],
+    "ignore": []
+  },
+  {
+    "code": "BIP-GNR",
+    "name": "BIP — Gmina Nowa Ruda",
+    "url": "https://bip.gmina.nowaruda.pl/",
+    "extra_urls": [
+      "https://bip.gmina.nowaruda.pl/artykuly/posiedzenia-komisji",
+      "https://bip.gmina.nowaruda.pl/artykuly/informacje-o-sesji"
+    ],
+    "mode": "auto",
+    "enabled": true,
+    "calendar": {
+      "sessions": true,
+      "committees": [
+        "*"
+      ]
+    },
+    "extract_pdf_dates": true,
+    "keywords": [],
+    "ignore": []
+  },
+  {
+    "code": "BIP-RAD",
+    "name": "BIP — Miasto i Gmina Radków",
+    "url": "https://radkowklodzki.biuletyn.net/?bip=1&cid=19&bsc=N",
+    "mode": "biuletyn_net",
+    "enabled": true,
+    "calendar": {
+      "sessions": true,
+      "committees": [
+        "*"
+      ]
+    },
+    "extract_pdf_dates": true,
+    "keywords": [],
+    "ignore": []
+  },
+  {
+    "code": "BIP-PKL",
+    "name": "BIP — Powiat Kłodzki",
+    "url": "https://bip.powiat.klodzko.pl/642/rejestr-zmian-stron.html",
+    "mode": "auto",
+    "enabled": true,
+    "calendar": {
+      "sessions": true,
+      "committees": [
+        "*"
+      ]
+    },
+    "extract_pdf_dates": true,
+    "keywords": [],
+    "ignore": []
+  }
+]

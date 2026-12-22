@@ -1,0 +1,77 @@
+{
+  "ts": 1766394000,
+  "updated_label": "22.12.2026 10:00 (dane startowe)",
+  "sources": [
+    {
+      "code": "ES-MNR",
+      "name": "eSesja — Miasto Nowa Ruda",
+      "url": "https://nowaruda.esesja.pl/",
+      "mode": "esesja"
+    },
+    {
+      "code": "ES-GNR",
+      "name": "eSesja — Gmina Nowa Ruda",
+      "url": "https://gminanowaruda.esesja.pl/",
+      "mode": "esesja"
+    },
+    {
+      "code": "BIP-MNR",
+      "name": "BIP — Miasto Nowa Ruda",
+      "url": "https://nowaruda.biuletyn.net/?bip=1&cid=19&bsc=N",
+      "mode": "biuletyn_net"
+    },
+    {
+      "code": "BIP-GNR",
+      "name": "BIP — Gmina Nowa Ruda",
+      "url": "https://bip.gmina.nowaruda.pl/",
+      "mode": "auto"
+    },
+    {
+      "code": "BIP-RAD",
+      "name": "BIP — Miasto i Gmina Radków",
+      "url": "https://radkowklodzki.biuletyn.net/?bip=1&cid=19&bsc=N",
+      "mode": "biuletyn_net"
+    },
+    {
+      "code": "BIP-PKL",
+      "name": "BIP — Powiat Kłodzki",
+      "url": "https://bip.powiat.klodzko.pl/642/rejestr-zmian-stron.html",
+      "mode": "auto"
+    }
+  ],
+  "items": [
+    {
+      "id": "demo1",
+      "s": "BIP-MNR",
+      "d": "22.12 09:30",
+      "t": "Przykładowy wpis startowy — uruchom workflow w GitHub Actions, aby zaciągnąć bieżące dane z 6 instytucji",
+      "u": "https://nowaruda.biuletyn.net/?bip=1&cid=19&bsc=N"
+    },
+    {
+      "id": "demo2",
+      "s": "ES-MNR",
+      "d": "22.12 09:00",
+      "t": "Rada Miejska w Nowej Rudzie — eSesja gotowa do monitorowania",
+      "u": "https://nowaruda.esesja.pl/"
+    },
+    {
+      "id": "demo3",
+      "s": "BIP-PKL",
+      "d": "22.12 08:30",
+      "t": "Rejestr zmian BIP Powiatu Kłodzkiego podłączony",
+      "u": "https://bip.powiat.klodzko.pl/642/rejestr-zmian-stron.html"
+    }
+  ],
+  "events": [
+    {
+      "id": "demo_ev_1",
+      "s": "ES-MNR",
+      "k": "S",
+      "at": 1766826000,
+      "d": "27.12 10:00",
+      "t": "Przykładowa Sesja Rady Miejskiej (zostanie zastąpiona po pierwszym skanie)",
+      "u": "https://nowaruda.esesja.pl/",
+      "ocr": false
+    }
+  ]
+}

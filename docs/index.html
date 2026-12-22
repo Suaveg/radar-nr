@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <title>Radar Samorządowy — Nowa Ruda i okolice</title>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <img src="./icon-192.png" alt="Radar Samorządowy" class="brand-logo" />
+        <div class="brand-text">
+          <h1>Radar Samorządowy</h1>
+          <div class="brand-sub">
+            <span class="live-dot" id="liveDot"></span>
+            <span id="lastUpdated">Ładowanie danych...</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="circle-btn" id="btnTheme" title="Zmień motyw jasny/ciemny" aria-label="Zmień motyw">
+          <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="circle-btn" id="btnRefresh" title="Odśwież teraz" aria-label="Odśwież dane">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="installBanner" class="install-banner hidden">
+      <div>
+        <strong>Zainstaluj Radar na telefonie</strong>
+        <small>Ikona na pulpicie i powiadomienia Push w tle.</small>
+      </div>
+      <button id="btnInstall" class="btn sm">Instaluj</button>
+    </div>
+
+    <!-- ZAKŁADKA 1: WPISY BIP / ESESJA -->
+    <section id="tab-entries" class="tab-panel active">
+      <div id="heroNextMeeting" class="hero-meeting hidden" role="button" tabindex="0">
+        <div class="hero-meeting-left">
+          <div class="hero-kicker" id="heroKicker">NADCHODZĄCA SESJA</div>
+          <div class="hero-title" id="heroTitle">—</div>
+          <div class="hero-sub" id="heroSub">—</div>
+        </div>
+        <span class="hero-pill" id="heroCountdown">—</span>
+      </div>
+
+      <div class="controls">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="searchInput" placeholder="Szukaj uchwał, zarządzeń, przetargów..." autocomplete="off" />
+          <button class="search-clear" id="btnClearSearch" aria-label="Wyczyść wyszukiwanie">×</button>
+        </div>
+        <div id="sourceChips" class="chips"></div>
+      </div>
+
+      <div id="entriesList">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+      </div>
+    </section>
+
+    <!-- ZAKŁADKA 2: TERMINARZ SESJI I KOMISJI -->
+    <section id="tab-events" class="tab-panel">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <strong style="font-size:15px;">Subskrybuj kalendarz (.ics)</strong>
+          <p class="section-sub" style="margin:3px 0 0;">Wszystkie sesje i komisje w Kalendarzu Google lub Apple.</p>
+        </div>
+        <div style="display:flex; gap:6px; flex-shrink:0;">
+          <button id="btnCopyIcs" class="btn secondary sm" title="Skopiuj link subskrypcji">Link</button>
+          <a href="./kalendarz.ics" class="btn sm" download>Pobierz</a>
+        </div>
+      </div>
+      <div id="eventsList"></div>
+    </section>
+
+    <!-- ZAKŁADKA 3: ŹRÓDŁA I DODAWANIE NOWYCH GMIN -->
+    <section id="tab-sources" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Obserwowane instytucje</h2>
+          <button id="btnToggleAllSources" class="mini-btn" style="color:var(--accent); font-weight:700;">Zaznacz wszystkie</button>
+        </div>
+        <p class="section-sub">Wybrane instytucje dotyczą zarówno listy wpisów, jak i Twoich powiadomień Push.</p>
+        <div id="sourcesCheckboxes"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Dodaj kolejną gminę, BIP lub eSesję</h2>
+        <p class="section-sub">
+          Wygeneruj gotowy wpis i wklej go do pliku <code>sources.json</code> na GitHubie — nowe źródło pojawi się u znajomych i na Garminie bez ponownej kompilacji.
+        </p>
+        <div class="form-stack">
+          <input type="text" id="newCode" placeholder="Krótki kod (np. ES-KLO lub BIP-KLO)" />
+          <input type="text" id="newName" placeholder="Pełna nazwa (np. eSesja — Miasto Kłodzko)" />
+          <input type="url" id="newUrl" placeholder="https://klodzko.esesja.pl/" />
+          <select id="newMode">
+            <option value="auto">Auto-wykrywanie (eSesja / RSS / BIP)</option>
+            <option value="esesja">eSesja (*.esesja.pl)</option>
+            <option value="biuletyn_net">BIP Biuletyn.net</option>
+            <option value="rss">Kanał RSS / Atom</option>
+            <option value="html">Ogólny HTML</option>
+          </select>
+          <input type="text" id="newCommittees" placeholder="Wybrane komisje po przecinku (* = wszystkie)" value="*" />
+          <div style="display:flex; gap:8px;">
+            <button id="btnGenSource" class="btn" style="flex:1;">Generuj JSON</button>
+            <button id="btnCopySource" class="btn secondary" style="display:none;">Kopiuj</button>
+          </div>
+        </div>
+        <pre id="generatedSourceJson" class="code-box" style="display:none;"></pre>
+      </div>
+    </section>
+
+    <!-- ZAKŁADKA 4: ALERTY (TELEFON VS ZEGAREK GARMIN) -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <h2 class="section-title">Gdzie wyświetlać powiadomienia?</h2>
+        <p class="section-sub">
+          Osoby bez zegarka wybierają <b>Tylko telefon</b>. Właściciele <b>Garmin Forerunner 165</b> mogą całkowicie wyciszyć telefon i zostawić alerty tylko na nadgarstku.
+        </p>
+
+        <div class="mode-grid" id="modeGrid">
+          <button class="mode-card" data-mode="phone">
+            <span class="mode-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </span>
+            <strong>Tylko telefon</strong>
+            <span>Push na tym telefonie (dla znajomych bez Garmina).</span>
+          </button>
+
+          <button class="mode-card" data-mode="watch_only">
+            <span class="mode-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><polyline points="12 9 12 12 14 13.5"/><path d="M16.51 17.35l-.35 3.83a2 2 0 0 1-2 1.82H9.83a2 2 0 0 1-2-1.82l-.35-3.83m.01-10.7l.35-3.83A2 2 0 0 1 9.83 1h4.35a2 2 0 0 1 2 1.82l.35 3.83"/></svg>
+            </span>
+            <strong>Tylko zegarek</strong>
+            <span>Wycisza telefon. Alerty daje sam Garmin FR 165.</span>
+          </button>
+
+          <button class="mode-card" data-mode="both">
+            <span class="mode-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </span>
+            <strong>Telefon + zegarek</strong>
+            <span>Push z linkami na telefon + cichy kafelek na Garminie.</span>
+          </button>
+
+          <button class="mode-card" data-mode="off">
+            <span class="mode-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </span>
+            <strong>Wyłączone</strong>
+            <span>Zero powiadomień — sprawdzasz ręcznie, kiedy chcesz.</span>
+          </button>
+        </div>
+
+        <div id="modeHint" class="notice"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom:4px;">Zakres alertów na telefonie</h2>
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Nowe wpisy BIP i eSesja</strong>
+            <small>Uchwały, zarządzenia, przetargi i ogłoszenia</small>
+          </div>
+          <label class="switch"><input type="checkbox" id="optEntries" checked /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Nadchodzące sesje rad</strong>
+            <small>Przypomnienia 24h oraz 1h przed rozpoczęciem</small>
+          </div>
+          <label class="switch"><input type="checkbox" id="optSessions" checked /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <strong>Posiedzenia komisji</strong>
+            <small>W tym terminy wykryte w załącznikach PDF (OCR)</small>
+          </div>
+          <label class="switch"><input type="checkbox" id="optCommittees" checked /><span class="slider"></span></label>
+        </div>
+
+        <div style="display:flex; gap:9px; margin-top:15px;">
+          <button id="btnSavePush" class="btn" style="flex:1;">Zapisz ustawienia</button>
+          <button id="btnTestPush" class="btn secondary">Test</button>
+        </div>
+        <p id="pushStatus" style="font-size:12.5px; color:var(--muted); margin:11px 0 0; line-height:1.45;"></p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <nav class="bottom-nav" aria-label="Nawigacja główna">
+    <div class="nav-inner">
+      <button class="active" data-tab="entries">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Wpisy</span>
+      </button>
+      <button data-tab="events">
+        <span class="nav-badge" id="eventsNavBadge">0</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Terminarz</span>
+      </button>
+      <button data-tab="sources">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+        <span>Źródła</span>
+      </button>
+      <button data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Alerty</span>
+      </button>
+    </div>
+  </nav>
+
+  <script src="./app.js"></script>
+</body>
+</html>
