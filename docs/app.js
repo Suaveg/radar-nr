@@ -105,7 +105,7 @@ function applyTheme(theme) {
   if (sun) sun.style.display = isLight ? "none" : "block";
   if (moon) moon.style.display = isLight ? "block" : "none";
   const meta = document.getElementById("metaThemeColor");
-  if (meta) meta.setAttribute("content", isLight ? "#f4f6fa" : "#0b0e14");
+  if (meta) meta.setAttribute("content", isLight ? "#f3f4f6" : "#0d0f12");
   localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
 }
 
@@ -195,6 +195,50 @@ function parseEventDateParts(ev) {
   const month = MONTHS_SHORT[dt.getMonth()] || "---";
   const time = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
   return { day, month, time };
+}
+
+function parseEventTimestampFromText(text) {
+  const m = String(text || "").match(/\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b/);
+  if (!m) return null;
+  const day = Number(m[1]);
+  const month = Number(m[2]) - 1;
+  const year = Number(m[3]);
+  const dt = new Date(year, month, day, 8, 0, 0);
+  const ts = Math.floor(dt.getTime() / 1000);
+  return Number.isFinite(ts) ? ts : null;
+}
+
+function getUpcomingEvents() {
+  const now = Math.floor(Date.now() / 1000) - 3600;
+  const rawEvents = (feedData.events || []).filter((e) => e.at > now && isSourceSelected(e.s));
+  const seenKeys = new Set(rawEvents.map((e) => `${(e.s || "").toUpperCase()}|${e.at}|${e.t}`));
+
+  const fallbackEvents = (feedData.items || [])
+    .filter((it) => isSourceSelected(it.s) && /sesj|komisj/i.test(it.t || ""))
+    .map((it) => {
+      const ts = parseEventTimestampFromText(it.t) || parseEventTimestampFromText(it.d);
+      if (!ts || ts <= now) return null;
+      const isSession = /\bsesj/i.test(it.t || "");
+      return {
+        id: `item-${it.id}`,
+        s: it.s,
+        k: isSession ? "S" : "K",
+        t: it.t,
+        d: it.d || "",
+        u: it.u || "",
+        at: ts,
+        fromFeedItem: true
+      };
+    })
+    .filter((ev) => {
+      if (!ev) return false;
+      const key = `${(ev.s || "").toUpperCase()}|${ev.at}|${ev.t}`;
+      if (seenKeys.has(key)) return false;
+      seenKeys.add(key);
+      return true;
+    });
+
+  return [...rawEvents, ...fallbackEvents].sort((a, b) => a.at - b.at);
 }
 
 function urlBase64ToUint8Array(base64String) {
@@ -308,8 +352,7 @@ async function fetchFeed(manual = false) {
 function renderHeroMeeting() {
   const hero = document.getElementById("heroNextMeeting");
   const badge = document.getElementById("eventsNavBadge");
-  const now = Math.floor(Date.now() / 1000);
-  const upcoming = (feedData.events || []).filter((e) => e.at > now && isSourceSelected(e.s));
+  const upcoming = getUpcomingEvents();
 
   badge.textContent = String(upcoming.length);
   badge.classList.toggle("visible", upcoming.length > 0);
@@ -421,8 +464,7 @@ function renderEntries() {
 
 function renderEvents() {
   const list = document.getElementById("eventsList");
-  const now = Math.floor(Date.now() / 1000);
-  const events = (feedData.events || []).filter((e) => e.at > now && isSourceSelected(e.s));
+  const events = getUpcomingEvents();
 
   if (!events.length) {
     list.innerHTML = `
@@ -443,6 +485,8 @@ function renderEvents() {
       : `<span class="badge c-sky">KOMISJA • ${escapeHtml(jst.label)}</span>`;
     const ocrBadge = ev.ocr
       ? `<span class="badge c-crimson" title="Data odczytana ze skanu PDF (OCR)">~OCR</span>`
+      : ev.fromFeedItem
+      ? `<span class="badge channel-tag" title="Termin wykryty w treści wpisu">z wpisu</span>`
       : "";
 
     return `
@@ -450,7 +494,7 @@ function renderEvents() {
         <div class="cal-tile ${isSession ? "session" : "committee"}">
           <span class="cal-month">${dp.month}</span>
           <span class="cal-day">${dp.day}</span>
-          <span class="cal-time">${dp.time}</span>
+          <span class="cal-time">${ev.fromFeedItem ? "—" : dp.time}</span>
         </div>
         <div class="event-body">
           <div class="pill-group">${kindBadge}${ocrBadge}</div>
