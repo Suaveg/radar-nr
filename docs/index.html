@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#0b0e14" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="manifest" href="./manifest.webmanifest?v=6" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
   <title>Radar Samorządowy — Nowa Ruda i okolice</title>
 </head>
 <body>
   <header class="app-header">
     <div class="header-inner">
       <div class="brand-wrap">
-        <img src="./icon-192.png" alt="Radar Samorządowy" class="brand-logo" />
+        <img src="./icon-192.png?v=6" alt="Radar Samorządowy" class="brand-logo" />
         <div class="brand-text">
           <h1>Radar Samorządowy</h1>
           <div class="brand-sub">
@@ -139,7 +139,7 @@
       <div class="card">
         <h2 class="section-title">Gdzie wyświetlać powiadomienia?</h2>
         <p class="section-sub">
-          Osoby bez zegarka wybierają <b>Tylko telefon</b>. Właściciele <b>Garmin Forerunner 165</b> mogą wyciszyć telefon i zostawić alerty tylko na nadgarstku.
+          Osoby bez zegarka wybierają <b>Tylko telefon</b>. Właściciele zegarka Garmin mogą wyciszyć telefon i zostawić alerty tylko na nadgarstku.
         </p>
 
         <div class="mode-grid" id="modeGrid">
@@ -156,7 +156,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><polyline points="12 9 12 12 14 13.5"/><path d="M16.51 17.35l-.35 3.83a2 2 0 0 1-2 1.82H9.83a2 2 0 0 1-2-1.82l-.35-3.83m.01-10.7l.35-3.83A2 2 0 0 1 9.83 1h4.35a2 2 0 0 1 2 1.82l.35 3.83"/></svg>
             </span>
             <strong>Tylko zegarek</strong>
-            <span>Wycisza telefon. Alerty daje sam Garmin FR 165.</span>
+            <span>Wycisza telefon. Alerty daje sam zegarek Garmin.</span>
           </button>
 
           <button class="mode-card" data-mode="both">
@@ -236,6 +236,13 @@
     </div>
   </nav>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=6"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
