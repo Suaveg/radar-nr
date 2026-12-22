@@ -1,4 +1,4 @@
-const CACHE_NAME = "radar-nr-v4";
+const CACHE_NAME = "radar-nr-v5";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,6 +7,14 @@ const ASSETS = [
   "./manifest.webmanifest",
   "./icon-192.png"
 ];
+
+const CORE_NETWORK_FIRST = new Set([
+  "/",
+  "/index.html",
+  "/styles.css",
+  "/app.js",
+  "/manifest.webmanifest"
+]);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -25,19 +33,31 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+
   const url = new URL(event.request.url);
-  if (url.pathname.endsWith(".json")) {
+  if (url.origin !== self.location.origin) return;
+
+  const isJson = url.pathname.endsWith(".json");
+  const isCoreFile = Array.from(CORE_NETWORK_FIRST).some((suffix) =>
+    url.pathname.endsWith(suffix)
+  );
+
+  if (isJson || isCoreFile) {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          }
           return res;
         })
         .catch(() => caches.match(event.request))
     );
     return;
   }
+
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))
   );
