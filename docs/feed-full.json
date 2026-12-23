@@ -1,6 +1,6 @@
 {
-  "ts": 1798018199,
-  "updated_label": "23.12.2026 10:31",
+  "ts": 1798044631,
+  "updated_label": "23.12.2026 17:52",
   "sources": [
     {
       "code": "ES-MNR",
@@ -40,6 +40,90 @@
     }
   ],
   "items": [
+    {
+      "id": "9427e0bfeee961",
+      "s": "BIP-MNR",
+      "d": "23.12 17:52",
+      "t": "OBWIESZCZENIE Wójta Gminy Nowa Ruda - ITOŚ.6220.4.75.2025.AG",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=197&id=11976"
+    },
+    {
+      "id": "c5abd5bd4940f6",
+      "s": "BIP-MNR",
+      "d": "23.12 17:52",
+      "t": "Zarządzenie nr 233/2026",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=191&id=11975"
+    },
+    {
+      "id": "bfa21613508ddc",
+      "s": "BIP-RAD",
+      "d": "23.12 17:52",
+      "t": "Obwieszczenie o wszczęciu postepowania pn: \"Budowa instalacji fotowoltaicznej, magazynów energii oraz niezbednej infrastruktury towarzyszącej na działce nr 710/2, obręb Ratno Dolne\"",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=248&id=5850"
+    },
+    {
+      "id": "dd2a2f1b5b8cb8",
+      "s": "BIP-RAD",
+      "d": "23.12 17:52",
+      "t": "Harmonogram odbioru odpadów komunalnych styczeń 2027 r.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=251&id=5849"
+    },
+    {
+      "id": "8904452298749f",
+      "s": "BIP-RAD",
+      "d": "23.12 17:52",
+      "t": "Informacja o wywieszeniu wykazu o przeznaczeniu do zbycia gminnej nieruchomości gruntowej usytuowanej w Radkowie oznaczonej według ewidencji gruntów i budynków jako działka nr 264/15.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1267&id=5846"
+    },
+    {
+      "id": "0abbcf51ab3867",
+      "s": "BIP-RAD",
+      "d": "23.12 17:52",
+      "t": "Informacja o wywieszeniu wykazu o przeznaczeniu do zbycia gminnej nieruchomości gruntowej usytuowanej w Radkowie oznaczonej według ewidencji gruntów i budynków jako działka nr 264/14.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1267&id=5845"
+    },
+    {
+      "id": "1bbe0222fdcbd8",
+      "s": "BIP-RAD",
+      "d": "23.12 17:52",
+      "t": "Informacja o wywieszeniu wykazu o przeznaczeniu do zbycia gminnej nieruchomości gruntowej usytuowanej w Ścinawce Średniej oznaczonej według ewidencji gruntów i budynków jako działka nr 924/2.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1267&id=5843"
+    },
+    {
+      "id": "42cb17d4f11a79",
+      "s": "BIP-RAD",
+      "d": "23.12 17:52",
+      "t": "Informacja o wywieszeniu wykazu o przeznaczeniu do zbycia gminnej nieruchomości gruntowej usytuowanej w Ścinawce Średniej oznaczonej według ewidencji gruntów i budynków jako działka nr 924/1.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1267&id=5842"
+    },
+    {
+      "id": "216a7aa7601ab5",
+      "s": "BIP-RAD",
+      "d": "23.12 17:52",
+      "t": "Informacja o wywieszeniu wykazu o przeznaczeniu do zbycia gminnej nieruchomości gruntowej usytuowanej w Wambierzycach oznaczonej według ewidencji gruntów i budynków jako działka nr 156/15.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1267&id=5848"
+    },
+    {
+      "id": "d45c54c564ccd0",
+      "s": "BIP-RAD",
+      "d": "23.12 17:52",
+      "t": "Informacja o wywieszeniu wykazu o przeznaczeniu do zbycia gminnej nieruchomości gruntowej usytuowanej w Radkowie oznaczonej według ewidencji gruntów i budynków jako działka nr 264/17.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1267&id=5847"
+    },
+    {
+      "id": "70d45edd3ced83",
+      "s": "BIP-RAD",
+      "d": "23.12 17:52",
+      "t": "Informacja o wywieszeniu wykazu o przeznaczeniu do zbycia gminnej nieruchomości gruntowej usytuowanej w Radkowie oznaczonej według ewidencji gruntów i budynków jako działka nr 264/16.",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1267&id=5844"
+    },
+    {
+      "id": "73f7e4537d55c4",
+      "s": "BIP-PKL",
+      "d": "23.12 17:52",
+      "t": "Ogłoszenie otwartego konkursu ofert na realizację zadania publicznego powiatu kłodzkiego z zakresu wspierania rodziny i systemie pieczy zastępczej pn.: \"Prowadzenie na terenie powiatu kłodzkiego czterech placówek opiekuńczo - wychowawczych typu socjalizacyjnego\"",
+      "u": "https://bip.powiat.klodzko.pl/13566/ogloszenie-otwartego-konkursu-ofert-na-realizacje-zadania-publicznego-powiatu-klodzkiego-z-zakresu-wspierania-rodziny-i-systemie-pieczy-zastepczej-pn-prowadzenie-na-terenie-powiatu-klodzkiego-czterech-placowek-opiekunczo-wychowawczych-typu-socjalizacyjnego.html"
+    },
     {
       "id": "327c00153ddb3d",
       "s": "BIP-PKL",
