@@ -6,7 +6,7 @@ X-WR-CALNAME:Radar Samorządowy (Sesje i Komisje)
 X-WR-TIMEZONE:Europe/Warsaw
 BEGIN:VEVENT
 UID:c007bb21dcffad@radar-nr.local
-DTSTAMP:20261224T021347Z
+DTSTAMP:20261224T090854Z
 DTSTART:20261230T073000Z
 DTEND:20261230T093000Z
 SUMMARY:[BIP-GNR] KOMISJA: Komisja Spraw Społecznych  Bezpieczeństwa i Porządku Publicznego
@@ -15,7 +15,7 @@ URL:https://bip.gmina.nowaruda.pl/attachments/20350/download/informacja
 END:VEVENT
 BEGIN:VEVENT
 UID:0230e47115e5fd@radar-nr.local
-DTSTAMP:20261224T021347Z
+DTSTAMP:20261224T090854Z
 DTSTART:20261230T075000Z
 DTEND:20261230T095000Z
 SUMMARY:[BIP-GNR] KOMISJA: Komisja Rozwoju Gospodarczego
@@ -24,7 +24,7 @@ URL:https://bip.gmina.nowaruda.pl/attachments/20351/download/informacja
 END:VEVENT
 BEGIN:VEVENT
 UID:f727028f670a20@radar-nr.local
-DTSTAMP:20261224T021347Z
+DTSTAMP:20261224T090854Z
 DTSTART:20261230T103000Z
 DTEND:20261230T123000Z
 SUMMARY:[BIP-GNR] KOMISJA: Informacja o posiedzeniu Komisji Skarg  Wniosków i Petycji w dniu 30 grudnia 2026 r. w sa…
