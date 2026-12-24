@@ -1,6 +1,6 @@
 {
-  "ts": 1798044631,
-  "updated_label": "23.12.2026 22:50",
+  "ts": 1798078316,
+  "updated_label": "24.12.2026 03:13",
   "sources": [
     {
       "code": "ES-MNR",
@@ -40,6 +40,20 @@
     }
   ],
   "items": [
+    {
+      "id": "9796553684fc0f",
+      "s": "BIP-MNR",
+      "d": "24.12 03:13",
+      "t": "OBWIESZCZENIE",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=37&id=11966"
+    },
+    {
+      "id": "9d891e1dbb1b84",
+      "s": "BIP-MNR",
+      "d": "24.12 03:13",
+      "t": "Wystąpienie przekroczenia poziomu informowania (100 μg/m3) dla pyłu zawieszonego PM10 w powietrzu.",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=349&id=11965"
+    },
     {
       "id": "9427e0bfeee961",
       "s": "BIP-MNR",
