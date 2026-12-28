@@ -1,6 +1,6 @@
 {
-  "ts": 1798447237,
-  "updated_label": "28.12.2026 09:42",
+  "ts": 1798486956,
+  "updated_label": "28.12.2026 20:44",
   "sources": [
     {
       "code": "ES-MNR",
@@ -40,6 +40,20 @@
     }
   ],
   "items": [
+    {
+      "id": "fa010bc2ed19ff",
+      "s": "BIP-GNR",
+      "d": "28.12 20:44",
+      "t": "HARMONOGRAMY ODBIORU ODPADÓW KOMUNALNYCH W 2027 ROKU",
+      "u": "https://bip.gmina.nowaruda.pl/artykul/harmonogramy-odbioru-odpadow-komunalnych-w-2027-roku-1"
+    },
+    {
+      "id": "c4039a0b06363f",
+      "s": "BIP-PKL",
+      "d": "28.12 20:44",
+      "t": "Protokół sesji - XV sesja Rady Powiatu Kłodzkiego w dniu 30 listopada 2026 roku",
+      "u": "https://bip.powiat.klodzko.pl/13709/protokol-sesji-xv-sesja-rady-powiatu-klodzkiego-w-dniu-30-listopada-2026-roku.html"
+    },
     {
       "id": "3d7c84bec0b479",
       "s": "BIP-PKL",
