@@ -1,6 +1,6 @@
 {
-  "ts": 1798486956,
-  "updated_label": "29.12.2026 03:46",
+  "ts": 1798539780,
+  "updated_label": "29.12.2026 11:25",
   "sources": [
     {
       "code": "ES-MNR",
@@ -40,6 +40,55 @@
     }
   ],
   "items": [
+    {
+      "id": "56467c0e0ebba0",
+      "s": "BIP-PKL",
+      "d": "29.12 11:24",
+      "t": "ZPAiB.6743.17.89.2026.AB5",
+      "u": "https://bip.powiat.klodzko.pl/13716/zpaib674317892026ab5.html"
+    },
+    {
+      "id": "6dffbf7ce88018",
+      "s": "BIP-PKL",
+      "d": "29.12 11:24",
+      "t": "ZPAiB.6743.23.35.2026.AB5",
+      "u": "https://bip.powiat.klodzko.pl/13715/zpaib674323352026ab5.html"
+    },
+    {
+      "id": "89adb2986201b3",
+      "s": "BIP-PKL",
+      "d": "29.12 11:24",
+      "t": "Zawiadomienia i obwieszczenia Państwowego Gospodarstwa Wodnego, Wód Polskich, Zarządu Zlewni w Nysie oraz Ministra Infrastruktury.",
+      "u": "https://bip.powiat.klodzko.pl/4457/zawiadomienia-i-obwieszczenia-panstwowego-gospodarstwa-wodnego-wod-polskich-zarzadu-zlewni-w-nysie-oraz-ministra-infrastruktury.html"
+    },
+    {
+      "id": "0034736e038cb8",
+      "s": "BIP-PKL",
+      "d": "29.12 11:24",
+      "t": "ZPAiB.6740.2.2.2026.AB12",
+      "u": "https://bip.powiat.klodzko.pl/13714/zpaib6740222026ab12.html"
+    },
+    {
+      "id": "8d4f21bf33d0f6",
+      "s": "BIP-PKL",
+      "d": "29.12 11:24",
+      "t": "ZPAiB.6740.2.2.2026.AB12",
+      "u": "https://bip.powiat.klodzko.pl/13713/zpaib6740222026ab12.html"
+    },
+    {
+      "id": "7bdf1e34c7e795",
+      "s": "BIP-PKL",
+      "d": "29.12 11:24",
+      "t": "Protokół sesji - XVI uroczysta sesja Rady Powiatu Kłodzkiego w dniu 14 grudnia 2026 roku",
+      "u": "https://bip.powiat.klodzko.pl/13711/protokol-sesji-xvi-uroczysta-sesja-rady-powiatu-klodzkiego-w-dniu-14-grudnia-2026-roku.html"
+    },
+    {
+      "id": "bb9eaa476e993f",
+      "s": "BIP-PKL",
+      "d": "29.12 11:24",
+      "t": "Komunikaty",
+      "u": "https://bip.powiat.klodzko.pl/838/komunikaty.html"
+    },
     {
       "id": "fa010bc2ed19ff",
       "s": "BIP-GNR",
