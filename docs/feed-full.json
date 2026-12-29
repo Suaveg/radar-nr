@@ -1,6 +1,6 @@
 {
-  "ts": 1798539780,
-  "updated_label": "29.12.2026 11:25",
+  "ts": 1798567966,
+  "updated_label": "29.12.2026 19:14",
   "sources": [
     {
       "code": "ES-MNR",
@@ -40,6 +40,62 @@
     }
   ],
   "items": [
+    {
+      "id": "fe59fef0a2527f",
+      "s": "BIP-MNR",
+      "d": "29.12 19:14",
+      "t": "Główny Specjalista w Referacie Zarządzania Kryzysowego i Ochrony Ludności",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=267&id=11933"
+    },
+    {
+      "id": "a281590a3a6091",
+      "s": "BIP-MNR",
+      "d": "29.12 19:14",
+      "t": "Specjalista w Wydziale Organizacyjnym i Kadr",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=267&id=11945"
+    },
+    {
+      "id": "ea406e78b9261b",
+      "s": "BIP-RAD",
+      "d": "29.12 19:14",
+      "t": "I przetarg ustny ograniczony na dzierżawę gminnej nieruchomości gruntowej oznaczonej geodezyjnie jako działka 80 obręb Gajów",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1272&id=5779"
+    },
+    {
+      "id": "83ffe0811b5ac6",
+      "s": "BIP-RAD",
+      "d": "29.12 19:14",
+      "t": "IV przetarg ustny ograniczony na dzierżawę gminnej nieruchomości gruntowej usytuowanej w Ratnie Górnym oznaczonej geodezyjnie jako działki nr 332/3 i 340/2",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1321&id=5852"
+    },
+    {
+      "id": "7bebcfb5ed1e8b",
+      "s": "BIP-RAD",
+      "d": "29.12 19:14",
+      "t": "IV przetarg ustny ograniczony na dzierżawę gminnej nieruchomości gruntowej usytuowanej w Ratnie Górnym oznaczonej geodezyjnie jako działki nr 333/3 i 334",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=1321&id=5851"
+    },
+    {
+      "id": "bd968a833cbaed",
+      "s": "BIP-PKL",
+      "d": "29.12 19:14",
+      "t": "3. Petycja dotyczy przywrócenia i rozszerzenia nocnych dyżurów aptek na terenie Powiatu Kłodzkiego.",
+      "u": "https://bip.powiat.klodzko.pl/13391/3-petycja-dotyczy-przywrocenia-i-rozszerzenia-nocnych-dyzurow-aptek-na-terenie-powiatu-klodzkiego.html"
+    },
+    {
+      "id": "840fa821cc4db8",
+      "s": "BIP-PKL",
+      "d": "29.12 19:14",
+      "t": "ZPAiB.6740.9.24.2026.AB4",
+      "u": "https://bip.powiat.klodzko.pl/13717/zpaib67409242026ab4.html"
+    },
+    {
+      "id": "f0bc0160fd4779",
+      "s": "BIP-PKL",
+      "d": "29.12 19:14",
+      "t": "ZPAiB.6740.9.24.2026.AB4",
+      "u": "https://bip.powiat.klodzko.pl/13718/zpaib67409242026ab4.html"
+    },
     {
       "id": "56467c0e0ebba0",
       "s": "BIP-PKL",
