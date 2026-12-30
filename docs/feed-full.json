@@ -1,6 +1,6 @@
 {
-  "ts": 1798567966,
-  "updated_label": "30.12.2026 05:44",
+  "ts": 1798633885,
+  "updated_label": "30.12.2026 13:33",
   "sources": [
     {
       "code": "ES-MNR",
@@ -40,6 +40,48 @@
     }
   ],
   "items": [
+    {
+      "id": "efe33146d3060c",
+      "s": "BIP-RAD",
+      "d": "30.12 13:33",
+      "t": "Obwieszczenie o zmianie terminu w postępowaniu pn.: „Rozbudowa Zakładu Unieszkodliwiania Odpadów FBSerwis Zielony Dolny Śląsk Sp. z o.o.\"",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=248&id=5854"
+    },
+    {
+      "id": "72ef68cdc2e999",
+      "s": "BIP-RAD",
+      "d": "30.12 13:33",
+      "t": "Obwieszczenie o zmianie terminu w postępowaniu pn: „Montaż instalacji do naziemnego magazynowania oleju napędowego wraz z możliwością jego dystrybucji na terenie kopalni melafiru Tłumaczów Gardzień”",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=248&id=5853"
+    },
+    {
+      "id": "fde557e8ae92cf",
+      "s": "BIP-PKL",
+      "d": "30.12 13:33",
+      "t": "Konkurs pn. „Kultura w powiecie kłodzkim” na realizację zadań publicznych powiatu kłodzkiego przez państwowe i samorządowe instytucje kultury oraz szkoły muzyczne w 2027 roku.",
+      "u": "https://bip.powiat.klodzko.pl/13724/konkurs-pn-kultura-w-powiecie-klodzkim-na-realizacje-zadan-publicznych-powiatu-klodzkiego-przez-panstwowe-i-samorzadowe-instytucje-kultury-oraz-szkoly-muzyczne-w-2027-roku.html"
+    },
+    {
+      "id": "7c2c4b31f248d8",
+      "s": "BIP-PKL",
+      "d": "30.12 13:33",
+      "t": "Ewidencja stowarzyszeń zwykłych",
+      "u": "https://bip.powiat.klodzko.pl/9273/ewidencja-stowarzyszen-zwyklych.html"
+    },
+    {
+      "id": "24c1beedc671c2",
+      "s": "BIP-PKL",
+      "d": "30.12 13:33",
+      "t": "ZPAiB.6743.22.17.2026.AB6",
+      "u": "https://bip.powiat.klodzko.pl/13722/zpaib674322172026ab6.html"
+    },
+    {
+      "id": "13e475c03cf695",
+      "s": "BIP-PKL",
+      "d": "30.12 13:33",
+      "t": "ZPAIB.6743.24.22.2026.AB5",
+      "u": "https://bip.powiat.klodzko.pl/13720/zpaib674324222026ab5.html"
+    },
     {
       "id": "fe59fef0a2527f",
       "s": "BIP-MNR",
@@ -734,36 +776,5 @@
       "u": "https://bip.powiat.klodzko.pl/13692/wnioski-komisji-edukacji-2027-rok.html"
     }
   ],
-  "events": [
-    {
-      "id": "c007bb21dcffad",
-      "s": "BIP-GNR",
-      "k": "K",
-      "at": 1798615800,
-      "d": "30.12 08:30",
-      "t": "Komisja Spraw Społecznych, Bezpieczeństwa i Porządku Publicznego",
-      "u": "https://bip.gmina.nowaruda.pl/attachments/20350/download/informacja",
-      "ocr": false
-    },
-    {
-      "id": "0230e47115e5fd",
-      "s": "BIP-GNR",
-      "k": "K",
-      "at": 1798617000,
-      "d": "30.12 08:50",
-      "t": "Komisja Rozwoju Gospodarczego",
-      "u": "https://bip.gmina.nowaruda.pl/attachments/20351/download/informacja",
-      "ocr": false
-    },
-    {
-      "id": "f727028f670a20",
-      "s": "BIP-GNR",
-      "k": "K",
-      "at": 1798626600,
-      "d": "30.12 11:30",
-      "t": "Informacja o posiedzeniu Komisji Skarg, Wniosków i Petycji w dniu 30 grudnia 2026 r. w sa…",
-      "u": "https://bip.gmina.nowaruda.pl/attachments/20361/download/informacja",
-      "ocr": false
-    }
-  ]
+  "events": []
 }
