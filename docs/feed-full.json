@@ -1,6 +1,6 @@
 {
-  "ts": 1798633885,
-  "updated_label": "30.12.2026 13:33",
+  "ts": 1798674010,
+  "updated_label": "31.12.2026 00:41",
   "sources": [
     {
       "code": "ES-MNR",
@@ -40,6 +40,34 @@
     }
   ],
   "items": [
+    {
+      "id": "a1da3d7d6e632d",
+      "s": "BIP-MNR",
+      "d": "31.12 00:41",
+      "t": "OBWIESZCZENIE Wójta Gminy Nowa Ruda - ITOŚ.6220.4.68.2025.AG",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=197&id=11977"
+    },
+    {
+      "id": "773ff7fab7f2e3",
+      "s": "BIP-GNR",
+      "d": "31.12 00:41",
+      "t": "Informacja o godzinach pracy Urzędu Gminy Nowa Ruda w dniu 31 grudnia 2026 r.",
+      "u": "https://bip.gmina.nowaruda.pl/artykul/informacja-o-godzinach-pracy-urzedu-gminy-nowa-ruda-w-dniu-31-grudnia-2026-r"
+    },
+    {
+      "id": "bc6e964ef34424",
+      "s": "BIP-RAD",
+      "d": "31.12 00:41",
+      "t": "Karta kąpieliska-Camp Radków",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=1&cid=816&bsc=N"
+    },
+    {
+      "id": "22a01aeeffebb8",
+      "s": "BIP-RAD",
+      "d": "31.12 00:41",
+      "t": "Zawiadomienie o unieważnieniu postępowania_sprzedaż samochodu",
+      "u": "https://radkowklodzki.biuletyn.net/?bip=2&cid=919&id=5855"
+    },
     {
       "id": "efe33146d3060c",
       "s": "BIP-RAD",
