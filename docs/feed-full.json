@@ -1,6 +1,6 @@
 {
-  "ts": 1798674010,
-  "updated_label": "31.12.2026 02:15",
+  "ts": 1798704973,
+  "updated_label": "31.12.2026 09:17",
   "sources": [
     {
       "code": "ES-MNR",
@@ -40,6 +40,20 @@
     }
   ],
   "items": [
+    {
+      "id": "5ab099f6f47238",
+      "s": "BIP-MNR",
+      "d": "31.12 09:17",
+      "t": "I Kadencja Rady Sportu",
+      "u": "https://nowaruda.biuletyn.net/?bip=2&cid=583&id=11346"
+    },
+    {
+      "id": "fe17fcc9e3f893",
+      "s": "BIP-PKL",
+      "d": "31.12 09:17",
+      "t": "Powiatowy Rzecznik Konsumentów",
+      "u": "https://bip.powiat.klodzko.pl/907/powiatowy-rzecznik-konsumentow.html"
+    },
     {
       "id": "a1da3d7d6e632d",
       "s": "BIP-MNR",
